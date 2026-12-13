@@ -9,7 +9,9 @@ A thin, single-colour case for the **LattePanda IOTA and FIT1027 active cooler**
   <img src="Views/Controls.png" width="52%" alt="Right edge with reset above power and engraved symbols on the lid">
 </p>
 
-The standard case measures **94 × 79 × 35.6 mm** above the grid. The images are CAD renders with the electronics omitted. The project has passed digital geometry and slicing checks. Physical fit, button feel, retention, cooling and optical finish remain unverified.
+The standard case measures **94 × 79 × 35.6 mm** above the grid. The images are CAD renders with the electronics omitted. The project has passed digital geometry and slicing checks.
+
+> **Lid fit under investigation** — On one print, the lid felt loose and came off easily with the tray empty. Fit with the board installed is still unknown. See [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2) and the [lid fit check](#check-the-lid-fit).
 
 ## Choose the plates
 
@@ -49,6 +51,16 @@ The saved project targets a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bamb
 4. Align the open exhaust slot and seat the lid. Repeat the button check and verify fan clearance. Engage the two upper hooks first, then the lower springs. Check retention with an empty case before mounting the electronics. Support the case when releasing the lower springs.
 
 The optional tray adds 15 mm for a DFR1250. Remove the spacer brims. The two 13.4 mm spacers sit under the 1.6 mm expansion board on the HDMI and USB-C side. The two 15 mm spacers go opposite. Verify M3 × 20 mm screw engagement. The design accounts for the bare expansion board outline. Check the ribbon and populated SSD separately.
+
+## Check the lid fit
+
+Compare the same lid and tray on a bench, first empty and then with the board, cooler, standoffs and four screws fitted. Keep power disconnected. Leave the openGrid insert seated for both checks and note any differences in the hardware. The board screws clamp the floor and insert. The six lid clips provide the retention.
+
+1. Align the exhaust with the Ethernet end. Press along both long edges at the three clip positions on each side. Note any gaps or corners that spring back up.
+2. Support the tray from below. Gently slide the lid sideways, then press opposite corners in turn. Record any sliding or rocking while the lid stays seated.
+3. With the tray still supported, check whether a light lift at an edge away from the release notches opens the seam. Record which edge releases first. Stop if it opens.
+
+The lid should stay seated during normal handling and release deliberately at the notches. Report both results in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2), including which catches engaged and whether installing the board changed the fit.
 
 ## Rebuild the design
 
