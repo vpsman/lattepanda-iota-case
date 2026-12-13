@@ -67,3 +67,7 @@ python Source/project.py
 - [Source/snaps](Source/snaps/) contains the two matching 6.8 mm input meshes and their OpenSCAD source. The Python build uses those meshes directly. See [credits and dependencies](CREDITS.md) for source details.
 
 The six STLs were reproduced byte for byte in the development environment. The STEP geometry also matched. Bambu Studio 02.09.02.65 sliced all three plates of the supplied and rebuilt projects with matching material estimates. These are software checks. The 0.40 mm resting switch clearance and 0.60 mm gap behind each hidden spring are nominal dimensions.
+
+## Licence
+
+The original Vane 10 code, designs and documentation are available under the [MIT licence](LICENSE). The openGrid libraries and snap geometry retain their [CC BY 4.0 terms and attribution](CREDITS.md#opengrid).
