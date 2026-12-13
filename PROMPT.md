@@ -1,0 +1,29 @@
+# Design prompt for Vane 10 Sweep
+
+This is a consolidated prompt for the final design, reconstructed from the decisions made during prototyping. The supplied CAD files define the exact geometry.
+
+---
+
+Design a slim, single-colour, 3D-printable case for a LattePanda IOTA with the FIT1027 active cooler. It should look good in translucent PETG, mount securely on a vertical standard 6.8 mm openGrid panel and allow access to the buttons and ports. Target a Bambu Lab A1 mini with the standard 0.4 mm nozzle and textured PEI plate.
+
+## Fit and airflow
+
+- Use the [official IOTA board and cooler models](https://github.com/LattePandaTeam/LattePanda-3D-Models/tree/master/LattePanda%20IOTA) to locate the ports, mounting holes, switches, fan and fins. Model in millimetres with the Ethernet edge at +X, uppermost when mounted.
+- Aim for a 94 × 79 × 35.6 mm case above the grid. Leave a single 59.6 × 9.2 mm exhaust slot over the cooler fins. Integrate a flush, open fan grille into the lid with 15 swept spokes, a solid centre and three recessed diagonal marks. Omit dust mesh.
+- Use 0.86 mm broad side panels, a 1 mm lid face and a 1.4 mm grille. Retain thicker sections around the corners, clips, seams, button mechanisms and port openings. Recess the IOTA lettering and button symbols so the design works with one spool.
+
+## Attachment and controls
+
+- Make the tray, lid and openGrid insert independently printable. Keep the insert compatible with the Vane 08 pattern. Use two directional hooks at the top and two symmetric spring snaps below, on 56 × 28 mm centre spacing. Keep the original four corner ears and arrow pointing towards Ethernet.
+- Seat the insert in the tray floor and clamp it with the four M3 × 6 mm countersunk board screws and 18 mm standoffs. Use six preloaded lid clips and tapered locating keys to limit play. Include release notches. Avoid separate lid and insert fasteners.
+- Print both fingertip buttons into the right side of the tray. Hide each spring behind the wall. Place power below reset when mounted. Recess power 0.50 mm and reset 0.76 mm. Keep the surrounding side flat, with no external guard or tool required.
+- Centre the 5.4 × 6.6 mm keys over the switch faces at (25.795, −35.76, 19.49) and (33.740, −35.76, 19.49) in the standard assembly. Allow 0.40 mm free movement before contact, 0.60 mm clearance behind the outer wall and independent travel stops. Aim to prevent a normal grip from pressing either switch.
+- Make a separate DFR1250 expansion tray, 15 mm deeper, retaining the same lid and insert. Include two 13.4 mm and two 15 mm spacer sleeves. Flag the need to verify the populated SSD and cable clearances.
+
+## Print project and checks
+
+Create one editable Bambu Studio 3MF with three labelled plates. Put the standard tray open side up and the lid grille down on plate 1. Put the insert with its snaps up on plate 2. Put the optional expansion tray and four upright spacers on plate 3. Exclude test pieces and alternate lid designs.
+
+Preset Bambu PETG Translucent, fixed 0.20 mm layers, three wall loops, 0.45 mm case wall lines, 250 °C on the first layer then 245 °C, and a 70 °C bed. Use 25 mm/s outer walls and 30 mm/s inner walls. For the translucent shell, use 100% aligned rectilinear fill at 0° and zero separate top and bottom layers. On the insert use 25% grid fill, five top and three bottom layers and 0.42 mm outer lines. Keep supports and colour changes off. Use small outer brims only on the four sleeves.
+
+Supply editable CadQuery source, the two standard snap profiles with attribution, STEP files, print-oriented STLs, renders and assembly instructions. Check for one watertight solid per part, plate fit, clear ventilation and independent button movement. Slice every plate and inspect the spring gaps and lid fill. Distinguish CAD and slicer checks from physical testing.
