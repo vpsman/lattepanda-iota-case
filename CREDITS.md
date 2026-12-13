@@ -16,4 +16,4 @@ The [OpenSCAD wrapper](Source/snaps/snap.scad) selects standard 6.8 mm direction
 
 To edit the individual profiles, use OpenSCAD with [BOSL2](https://github.com/BelfrySCAD/BOSL2) on its library path. Set `hook=true` or `hook=false` in the wrapper. Keep the 6.8 mm height. Check that each exported mesh is watertight before replacing the corresponding input in `Source/snaps/`. The Python build works with the included meshes without OpenSCAD.
 
-The attribution above concerns the upstream openGrid material. It does not assign a licence to the rest of the project.
+The [MIT licence](LICENSE) covers the original Vane 10 work. When sharing the insert or the 3MF, keep the CC BY 4.0 attribution and description of changes above with the openGrid material.
