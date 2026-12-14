@@ -1,4 +1,4 @@
-"""VANE 10 · Sweep R3.1 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
+"""VANE 10 · Sweep R4.3 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
 Run python Source/sweep.py from the repository root. Dimensions in millimetres.
 STEP uses assembly coordinates, STL uses print coordinates.
 """
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INSERT_BIAS = 0.14
 SNAPS = list(product((-28, 28), (-14, 14)))
 X = 0
-W, D = 94.0, 79.0
+W, D = 91.2, 79.0
 R = 4.6
 FX = -10.8
 # The FIT1027 STEP gives a 41.03 mm lip and a 26.974 mm motor face.
@@ -28,8 +28,11 @@ MID_R = (HUB_R + GRILLE_R) / 2
 SPOKES = 12
 FLOOR = 2.4
 STAND = 18.0
-SEAM = 24.6
-TOP = 35.4
+SEAM = 24.8
+# Lower the roof five print layers. Keep the locks and guides referenced
+# to the same tray seam, moving only their roots with the roof.
+TOP = 34.4
+OUTLET_H = TOP - 1.4 - SEAM
 PCB = list(product((-40.5, 40.5), (-31.5, 31.5)))
 
 
@@ -66,51 +69,125 @@ def outer(z, h):
     return box(X, 0, W, D, z, h, R)
 
 
-# Rear of the reveal sits about 0.65 mm off the board edge. Each tuple
-# describes the socket-side and outside profiles as (Y min, Y max, sill).
-REAR = 44.65
+# Both flat ends have nominal 0.9 mm walls including their corner lands.
+# The four-hole plate reaches X=44.20, the board X=44.00.
+REAR = 44.70
 FRONT = W / 2
+JACK_Y, JACK_Z, JACK_R = -4.65, 18.35, 3.00
+# Preserve the 15.40 mm sill. Raise the circular crown to a layer
+# boundary without moving the connector or the plug gauge.
+BORE_Z = JACK_Z + 0.05
+# Socket-side Y min, Y max, Z min, Z max, corner radius. Trim to the
+# mating faces with clearance for slim plug noses. The card and USB-C
+# now have independent openings with a full two-path divider.
 USB_END = (
-    ((-29.0, -11.60, 3.95), (-29.57, -11.17, 3.40)),  # stacked USB-A
-    ((-8.70, 7.46, 12.40), (-9.43, 7.46, 11.80)),  # USB-A
-    ((9.20, 30.55, 11.70), (9.20, 30.80, 11.10)),  # HDMI
+    (-27.56, -13.18, 4.25, 19.60, 0.80),
+    (-7.86, 6.70, 13.70, 21.20, 0.90),
+    (11.70, 28.30, 13.40, 20.60, 1.00),
 )
 ETHERNET_END = (
-    ((-27.95, -9.10, 5.30), (-28.60, -8.45, 4.60)),  # RJ45
-    ((-9.55, 2.00, 13.30), (-9.90, 2.45, 12.70)),  # audio
-    ((-0.50, 17.50, 15.95), (-1.00, 18.00, 15.25)),  # microSD
-    ((15.00, 29.35, 14.25), (14.35, 30.00, 13.60)),  # USB-C
+    (-27.29, -9.74, 6.65, 20.80, 0.93),
+    (3.08, 15.50, 17.40, 21.00, 0.78),
+    (16.58, 27.88, 15.68, 21.60, 1.00),
 )
 
 
-def opening(sign, inside, outside, rise):
-    """Loft a U-shaped entrance. Continue the cut just beyond both faces."""
+def shell(z, h):
+    return box(0, 0, REAR * 2, D - 3.6, z, h, R - 1.8)
 
-    def profile(x):
-        t = (x - REAR) / (FRONT - REAR)
-        lo, hi, sill = (a + t * (b - a) for a, b in zip(inside, outside, strict=True))
-        z = sill + rise
-        r = 1.50
+
+def opening(sign, limits, rise):
+    lo, hi, bottom, top, r = limits
+
+    def section(x):
+        # Keep the entire header on one 0.20 mm print layer. A larger
+        # flare can start a thin, unsupported line ahead of the bridge.
+        flare = 0.08 * (x - REAR) / (FRONT - REAR)
+        wire = (
+            c.Workplane("YZ", origin=(sign * x, (lo + hi) / 2, (bottom + top) / 2 + rise))
+            .rect(hi - lo + 2 * flare, top - bottom + 2 * flare)
+            .val()
+        )
+        return wire.fillet2D(r + flare, wire.Vertices())
+
+    return c.Solid.makeLoft([section(REAR - 0.05), section(FRONT + 0.05)], ruled=True)
+
+
+# Pass the complete PH housing through the empty USB-C window first,
+# then slide the sleeve down into this U-shaped seat. Ease both edges.
+DC_Y, DC_Z = 22.23, 12.40
+DC_RADIUS = 3.10  # Round seat retained for the optional expansion tray.
+
+
+def dc_exit(rise):
+    def profile(x, flare):
+        if not rise:
+            # 5.4 wide with a flat land between the two R1.1 corners.
+            wire = (
+                c.Workplane("YZ", origin=(x, DC_Y, 14.2))
+                .rect(5.4 + 2 * flare, 6.0 + 2 * flare)
+                .val()
+            )
+            return wire.fillet2D(1.1 + flare, wire.Vertices())
+        r = DC_RADIUS + flare
         return (
-            c.Workplane("YZ", origin=(sign * x, 0, 0))
-            .moveTo(lo, SEAM + rise + 1)
-            .lineTo(lo, z + r)
-            .radiusArc((lo + r, z), -r)
-            .lineTo(hi - r, z)
-            .radiusArc((hi, z + r), -r)
-            .lineTo(hi, SEAM + rise + 1)
+            c.Workplane("YZ", origin=(x, DC_Y, DC_Z + rise))
+            .moveTo(-r, 5)
+            .lineTo(-r, 0)
+            .threePointArc((0, -r), (r, 0))
+            .lineTo(r, 5)
             .close()
             .val()
         )
 
-    return c.Solid.makeLoft([profile(REAR - 0.1), profile(FRONT + 0.1)], ruled=True)
+    return c.Solid.makeLoft(
+        [
+            profile(REAR - 0.12, 0.34),
+            profile(REAR + 0.22, 0),
+            profile(FRONT - 0.22, 0),
+            profile(FRONT + 0.12, 0.34),
+        ],
+        ruled=True,
+    )
 
 
-def shell(z, h):
-    return box(0, 0, W - 3.6, D - 3.6, z, h, R - 1.8)
+# Standard tray only. A floor-level key under the cable seat prevents the
+# saddle lifting. The post surrounds the original screw without changing its stack.
+def dc_saddle():
+    # Printed flat, in assembly coordinates. Floor key prints on the bed.
+    foot = box(40.15, 27.65, 8.7, 16.84, FLOOR, 3.0, 1.25)
+    key = box(44.70, DC_Y, 1.60, 5.0, FLOOR, 2.0, 0.26)
+    # Slender neck around the post at the wall, full bearing on the inward side.
+    deck = box(40.30, DC_Y, 8.2, 6.0, FLOOR, 9.2, 0.80)
+    deck = c.Workplane(obj=deck).faces(">Z").edges().fillet(0.7).val()
+    solid = join(foot, [deck, key])
+    # 2.5 mm tie threads horizontally through the short bridge. The head
+    # sits beside the deck at the card end, clear of the USB-C shell.
+    tunnel = (
+        c.Workplane("XZ", origin=(40.30, 26.5, 8.00))
+        .rect(3.6, 2.4)
+        .extrude(8.5)
+        .edges("|Y")
+        .fillet(0.45)
+        .val()
+    )
+    return cut(solid, [tunnel, cyl(40.5, 31.5, 3.50, 1.8, 12)])
+
+
+def jack_bore(rise=0):
+    return c.Solid.makeCylinder(JACK_R, 3, (44, JACK_Y, BORE_Z + rise), (1, 0, 0))
+
+
+# The low corner of the stacked USB shell sweeps close to the rim
+# when the jack goes in first. Relieve only the INSIDE above that
+# opening, leaving one continuous line across the short bridge.
+def stack_clearance(rise):
+    return box(-44.40, -20.37, 1.44, 15.10, 18.90 + rise, 7.5)
 
 
 # y/z cross section mirrored across Y=0, extruded along X
+
+
 def yz(x, w, side, pts):
     return (
         c.Workplane("YZ", origin=(x - w / 2, 0, 0))
@@ -125,14 +202,23 @@ def yz(x, w, side, pts):
 # edges down. Radial coordinates below are mirrored for the opposite side.
 LOCKS = (-29.0, 16.0)
 DETENT = -6.0
-KX = (-18.0, 5.0, 31.0)
-WALL_IN = 37.70
+# Each hook is between two boxed guides. Keep the hook free to flex
+# independently of the grip on the sidewalls.
+GUIDES = ((-37.85, 4.3), (-18.0, 8.4), (5.0, 8.1), (26.5, 7.0))
+GUIDE_IN, GUIDE_OUT = 36.70, 37.95
+GUIDE_GAP = 0.18
+GUIDE_HEIGHT = 3.20
+WALL_IN = 37.52
 TOE = 38.70
 BEARING_Z = 22.40
 LEDGE_Z = 22.60
-LOCK_W = 10.40
-FLAT_W = 7.20
-STOP_W = 6.40
+LOCK_W = 11.20
+LEAF_GAP = 0.40
+# Recess the four spring roots three layers into the 1.8 mm perimeter
+# to recover flex length while keeping six layers of roof above them.
+ROOT_Z = TOP - 1.2
+FLAT_W = 8.40
+STOP_W = 7.60
 BIAS = 0.16
 RELEASE = TOE - WALL_IN + 0.15
 
@@ -143,26 +229,29 @@ def lock_tab(x, side, deflection=0):
     neck = 37.45
     # In print orientation the two 45 degree cheeks support the ends of
     # the short bridge across the square shoulder. They also preload the seam.
+    # Stop the tip one layer shorter so the deeper stop clears on opening.
     shoulder = BEARING_Z + TOE - neck
     leaf = yz(
         x,
         LOCK_W,
         side,
         [
-            (34.95, 33.92),
-            (35.62, 32.90),
-            (36.08 - d, shoulder),
-            (36.18 - d, 22.30),
+            (34.95, ROOT_Z + 0.32),
+            # Taper the inner face from 1.66 to 1.20 mm thick.
+            # Keep the outer face, bearing ledge and toe positions fixed.
+            (35.79, ROOT_Z - 0.70),
+            (36.25 - d, shoulder),
+            (36.25 - d, 22.30),
             (36.60 - d, 21.40),
-            (36.60 - d, 20.20),
-            (37.36 - d, 20.20),
+            (36.60 - d, 20.40),
+            (37.36 - d, 20.40),
             (TOE - d, 21.50),
             (TOE - d, BEARING_Z),
             (neck - d, BEARING_Z),
             (neck - d, shoulder),
-            (neck, 32.90),
-            (37.70, 33.75),
-            (37.70, 33.92),
+            (neck, ROOT_Z - 0.70),
+            (37.70, ROOT_Z + 0.15),
+            (37.70, ROOT_Z + 0.32),
         ],
     )
     w = (LOCK_W - FLAT_W) / 2
@@ -184,7 +273,7 @@ def lock_pocket(x, side, rise=0):
     width = LOCK_W + 0.80
     # Bridge the 0.8 mm outer skin two layers before starting the ledge.
     # Otherwise the slicer starts an unanchored loop above the pick slot.
-    slot = box(x, side * 38.65, STOP_W, 2.70, top - 1.60, 1.20)
+    slot = box(x, side * 38.65, 5.2, 2.70, top - 1.60, 1.20)
     slot = c.Workplane(obj=slot).edges("|Y and <Z").fillet(0.45).val()
     # Separate recesses flank the central ledge. Leave 0.40 mm axial
     # clearance between the edge of the stop and each sloping cheek.
@@ -217,8 +306,8 @@ def detent(side, deflection=0):
         9.2,
         side,
         [
-            (34.95, 33.92),
-            (35.58, 32.90),
+            (34.95, TOP - 1.48),
+            (35.58, TOP - 2.50),
             (36.10 - d, 23.84),
             (36.10 - d, 22.65),
             (36.40 - d, 21.20),
@@ -226,9 +315,9 @@ def detent(side, deflection=0):
             (38.85 - d, 22.36),
             (38.85 - d, 22.60),
             (37.30 - d, 23.84),
-            (37.30, 32.90),
-            (37.70, 33.75),
-            (37.70, 33.92),
+            (37.30, TOP - 2.50),
+            (37.70, TOP - 1.65),
+            (37.70, TOP - 1.48),
         ],
     )
 
@@ -247,49 +336,87 @@ def detent_pocket(side, rise):
     )
 
 
-def keys(female=False, rise=0):
-    # A V on each end constrains Y. Six side keys carry X shear.
-    # The flanks have 0.08 mm horizontal relief when seated.
+def guide_foot(x, width, side, rise):
+    # Support the tongues with a 45 degree ramp. Stay over the moving
+    # keys on the control side. Elsewhere take up room beside the PCB.
+    z = SEAM + rise
+    if side < 0 and x > 22:
+        return yz(x, width, side, [(37.90, z - 1.2), (38.3, z - 1.2), (38.3, z), (GUIDE_IN, z)])
+    return yz(
+        x,
+        width,
+        side,
+        [(37.90, z - 8.3), (38.32, z - 8.3), (38.32, z), (35.90, z), (35.90, z - 6.30)],
+    )
+
+
+def guide(x, width, side, rise=0):
+    # Flat faces arrest inward and outward slip. Only the tip is tapered.
+    tongue = box(
+        x,
+        side * (GUIDE_IN + GUIDE_OUT) / 2,
+        width,
+        GUIDE_OUT - GUIDE_IN,
+        SEAM + rise - 0.12,
+        GUIDE_HEIGHT + 0.12,
+    )
+    return cham(tongue, ">Z", 0.34)
+
+
+def guide_socket(x, width, side):
+    # Printed upside down from the lid roof. The blind pocket opens
+    # towards the tray, with a continuous inside and outside wall.
+    return box(
+        x,
+        side * (GUIDE_IN + GUIDE_OUT) / 2,
+        width + 0.42,
+        GUIDE_OUT - GUIDE_IN + 2 * GUIDE_GAP,
+        SEAM - 1,
+        GUIDE_HEIGHT + 1.38,
+    )
+
+
+def socket_back(x, width, side):
+    return box(x, side * 37.24, width + 2.3, 3.44, SEAM, TOP - SEAM - 1.5)
+
+
+def ledge_stock(x, side, rise):
+    # Extend the square stop inward while keeping the original outer face.
+    return box(
+        x, side * (WALL_IN + 38.15) / 2, LOCK_W + 1.45, 38.15 - WALL_IN, 20.75 + rise, SEAM - 20.75
+    )
+
+
+def end_key(sign, female, rise=0):
+    # Reverse the Ethernet V so the cooler can tilt past the open rim.
+    y = -33.40
     z = SEAM + rise
     bottom = -0.22
     top = 1.44 if female else 1.20
-    w = 2.38 + (0.08 if female else 0)
-    out = []
-    for s in [-1, 1]:
-        for x in KX:
-            dx = 1.50 if female else 0.86
-            pts = [
-                (x + u, z + v)
-                for u, v in [
-                    (-w + bottom, bottom),
-                    (w - bottom, bottom),
-                    (w - top, top),
-                    (-w + top, top),
-                ]
-            ]
-            out.append(
-                c.Workplane("XZ", origin=(0, 38.6 * s + dx, 0))
-                .polyline(pts)
-                .close()
-                .extrude(2 * dx)
-                .val()
-            )
-        # Clear the exhaust and both banks of port openings.
-        y = -33.2
-        out.append(
-            yz(
-                46.1 * s,
-                3.0 if female else 1.72,
-                1,
-                [
-                    (y - w + bottom, z + bottom),
-                    (y + w - bottom, z + bottom),
-                    (y + w - top, z + top),
-                    (y - w + top, z + top),
-                ],
-            )
-        )
-    return out
+    w = 2.06 + (0.08 if female else 0)
+    return yz(
+        (FRONT + REAR) / 2 * sign,
+        1.6 if female else 0.86,
+        1,
+        [
+            (y - w + bottom, z - sign * bottom),
+            (y + w - bottom, z - sign * bottom),
+            (y + w - top, z - sign * top),
+            (y - w + top, z - sign * top),
+        ],
+    )
+
+
+def cooler_entry(rise):
+    # Ease the inside of the rim over the projecting cooler edge.
+    z = SEAM + rise
+    return (
+        c.Workplane("XZ", origin=(0, 34.85, 0))
+        .polyline([(44.4, z - 1.6), (45.03, z - 0.97), (45.03, z + 0.5), (44.4, z + 0.5)])
+        .close()
+        .extrude(69.70)
+        .val()
+    )
 
 
 def ears(pocket=False):
@@ -303,15 +430,25 @@ def ears(pocket=False):
     ]
 
 
+# Keep the four-hole insert exactly as printed. Its original relief clears
+# the smaller cone cut into the tray, which carries the screw head load.
+M3_CLEARANCE = 3.4
+SEAT_DIAMETER = 6.2
+
+
 def screws(upper=False):
     tools = []
     for x, y in PCB:
-        tools.extend(
-            [
-                cyl(x, y, 1.84 if upper else 1.7, -1, 5),
-                cone(x, y, 3.6 if upper else 3.5, 1.80 if upper else 1.7, -0.2, 1.8),
-            ]
-        )
+        if upper:
+            tools.extend([cyl(x, y, 1.84, -1, 5), cone(x, y, 3.6, 1.80, -0.2, 1.8)])
+        else:
+            bore = M3_CLEARANCE / 2
+            rim = SEAT_DIAMETER / 2
+            # Start below the bed. A 90 degree cone loses 1 mm of radius
+            # per mm of depth. Smaller heads sit deeper in the same taper.
+            tools.extend(
+                [cyl(x, y, bore, -1, 5), cone(x, y, rim + 0.2, bore, -0.2, rim + 0.2 - bore)]
+            )
     return tools
 
 
@@ -370,39 +507,15 @@ KEY_R = 1.75
 RELIEF = 0.65
 
 
-def relief(x0, x1, s, lo, hi, end=False):
-    # 45 degree return into the rails. The thin flat is 2 contiguous paths.
-    outside = 47 if end else 39.5
-    a = REAR - 0.2 if end and lo < 20 else outside - 2.0
-    b = outside - WALL
-    sec = [(a, lo), (b, lo + b - a), (b, hi - b + a), (a, hi)]
-    if end:
-        return (
-            c.Workplane("XZ", origin=(0, x1, 0))
-            .polyline([(s * u, v) for u, v in sec])
-            .close()
-            .extrude(x1 - x0)
-            .val()
-        )
-    return yz((x0 + x1) / 2, x1 - x0, s, sec)
-
-
 def panel_cuts(cover=False, rise=0):
-    lo, hi = (26.5, 34.95) if cover else (2.75, 20.94 + rise)
+    # 45 degree returns to the side rails above and below the thin flats.
+    lo, hi = (26.5, TOP - 0.45) if cover else (2.75, 16.65 + rise)
+    a, b = SIDE - 2.0, SIDE - WALL
+    sec = [(a, lo), (b, lo + b - a), (b, hi - b + a), (a, hi)]
     tools = []
-    for s in [-1, 1]:
-        # The button jambs and webs at the connectors are structural.
-        tools.append(relief(-40.0, 40.0 if cover or s == 1 else 21.35, s, lo, hi))
-        if cover:
-            tools.append(relief(-32.4, 32.4, s, lo, hi, True))
-        else:
-            # Bring the thin wall back to full depth below each sill on a
-            # printable slope. Keep both dividers solid through their depth.
-            for inside, _ in ETHERNET_END if s == 1 else USB_END:
-                start, end, sill = inside
-                ceiling = sill + rise - 0.75
-                if ceiling - lo > 3.5:
-                    tools.append(relief(start + 0.8, end - 0.8, s, lo, ceiling, True))
+    for side in (-1, 1):
+        end = 40.0 if cover or side == 1 else 21.35
+        tools.append(yz((end - 40) / 2, end + 40, side, sec))
     return tools
 
 
@@ -503,42 +616,28 @@ def stops(x, r=0):
     return stops
 
 
-def lintels():
-    # A sloped top edge on each opening prints as part of the inverted lid.
-    # Size at the socket and flare towards the outside. The 45-degree inner
-    # lead-in grows from the shell and leaves clearance for the original tray.
-    parts = []
-    for (inside, _), z in zip(USB_END, (20.60, 22.60, 22.40), strict=True):
-        lo, hi = inside[:2]
-        section = [
-            (-FRONT, SEAM + 0.50),
-            (-FRONT, z + 0.80),
-            (-REAR, z),
-            (-REAR, SEAM - 0.55),
-            (-45.20, SEAM),
-            (-45.20, SEAM + 0.50),
-        ]
-        parts.append(
-            c.Workplane("XZ", origin=(0, hi - 0.35, 0))
-            .polyline(section)
-            .close()
-            .extrude(hi - lo - 0.70)
-            .val()
-        )
-    return parts
-
-
 def frame(rise=0):
     a = outer(FLOOR, SEAM - FLOOR + rise).cut(shell(FLOOR - 0.5, SEAM - FLOOR + rise + 1))
+    a = join(a, [ledge_stock(x, side, rise) for x in LOCKS for side in (-1, 1)])
     tools = [lock_pocket(x, s, rise) for x in LOCKS for s in (-1, 1)]
     tools.extend(detent_pocket(s, rise) for s in (-1, 1))
     # Finger access at the lid seam, on the two long edges.
     for side in (-1, 1):
         tools.append(box(-38, side * 39.5, 6, 2.1, SEAM + rise - 1.15, 2, 0.8))
     for sign, bank in ((-1, USB_END), (1, ETHERNET_END)):
-        # The narrow return lands on the floor outside the insert rebate.
-        a = a.fuse(box(sign * (REAR + 0.40), 0.2, 0.80, 61.2, FLOOR, SEAM + rise - FLOOR))
-        tools.extend(opening(sign, inside, outside, rise) for inside, outside in bank)
+        tools.extend(opening(sign, limits, rise) for limits in bank)
+    tools.extend(
+        [
+            dc_exit(rise),
+            jack_bore(rise),
+            stack_clearance(rise),
+            cooler_entry(rise),
+            end_key(1, True, rise),
+        ]
+    )
+
+    if not rise:
+        tools.append(box(45, DC_Y, 3, 5.60, FLOOR - 0.10, 2.5))
     tools.extend(panel_cuts(False, rise))
     tools.extend(pad_clearance(x, rise) for x in BUTTONS)
     for i in range(13):
@@ -548,7 +647,11 @@ def frame(rise=0):
         dx = min(2.72, ht * 0.32)
         pts = [(x, z), (x + 2.5, z), (x + 2.5 + dx, z + ht), (x + dx, z + ht)]
         tools.append(c.Workplane("XZ", origin=(0, 42, 0)).polyline(pts).close().extrude(84).val())
-    a = join(cut(a, tools), keys(False, rise))
+    lands = [end_key(-1, False, rise)]
+    for side in (-1, 1):
+        for x, width in GUIDES:
+            lands.extend((guide_foot(x, width, side, rise), guide(x, width, side, rise)))
+    a = join(cut(a, tools), lands)
     for i, x in enumerate(BUTTONS):
         a = join(a, stops(x, rise) + [button(x, rise, i == 1)])
     return a
@@ -662,19 +765,31 @@ def sweep():
 
 def lid():
     a = cham(outer(SEAM, TOP - SEAM), ">Z", 0.8)
-    a = cham(a, "<Z", 0.38)
+    a = cham(a, "<Z", 0.30)
     a = a.cut(shell(SEAM - 1, TOP - SEAM - 0.8))
-    # A single open slot sits directly over the fin outlet at the RJ45 edge.
-    tools = [box(46, 0, 6, 59.6, SEAM - 1, 33.8 - SEAM + 1)]
+    # Expose the full fin outlet with one uninterrupted slot.
+    tools = [box(46, 0, 6, 59.6, SEAM - 1, OUTLET_H + 1)]
+
     # The integral grille has 1.4 mm of material at the spokes.
     tools.append(cyl(FX, 0, GRILLE_R + 2.30, SEAM - 1, TOP - 1.4 - SEAM + 1))
     tools.extend(graphics())
     tools.extend(sweep())
     tools.extend(panel_cuts(True))
     tools.append(window())
-    t = cut(a, tools + keys(True))
+    t = cut(a, tools + [end_key(-1, True)])
+    backs = [socket_back(x, w, side) for side in (-1, 1) for x, w in GUIDES]
+    pockets = [guide_socket(x, w, side) for side in (-1, 1) for x, w in GUIDES]
+    # Relieve the backs and inside skin together before adding the leaves.
+    # Keep 0.40 mm on both flanks and 0.45 mm behind each straight leaf.
+    # The narrowest pocket end wall is 0.49 mm. Tongues stay unchanged.
+    for x in LOCKS:
+        for side in (-1, 1):
+            pockets.append(
+                box(x, side * 36.40, LOCK_W + 2 * LEAF_GAP, 3.0, SEAM - 1, ROOT_Z - SEAM + 1)
+            )
+    t = cut(join(t, backs), pockets)
     locks = [lock_tab(x, s) for x in LOCKS for s in (-1, 1)]
-    return join(t, lintels() + locks + [detent(s) for s in (-1, 1)])
+    return join(t, [end_key(1, False)] + locks + [detent(s) for s in (-1, 1)])
 
 
 def lower_shell(rise=0):
@@ -784,6 +899,7 @@ def main():
             save(args.out, "02_Sweep", lid(), TOP, True)
         elif part == "Tray":
             save(args.out, "01_Tray", lower_shell())
+            save(args.out, "04_Saddle", dc_saddle(), -FLOOR)
         elif part == "Grid":
             save(args.out, "03_Grid", mount(), FLOOR, True)
         elif part == "Expansion":

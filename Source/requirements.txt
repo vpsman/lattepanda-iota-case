@@ -3,3 +3,4 @@ trimesh==5.2.4
 numpy
 scipy
 pillow>=10
+shapely>=2

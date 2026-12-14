@@ -1,4 +1,4 @@
-# Vane 10 Sweep R3.1
+# Vane 10 Sweep R4.3
 
 A thin, single-colour case for the **LattePanda IOTA and FIT1027 active cooler**. The cooler exhaust opens directly upward. Two recessed fingertip buttons sit in the sidewall, and a removable insert mounts the case on standard 6.8 mm openGrid.
 
@@ -9,9 +9,11 @@ A thin, single-colour case for the **LattePanda IOTA and FIT1027 active cooler**
   <img src="Views/Controls.png" width="52%" alt="Right edge with reset above power and engraved symbols on the lid">
 </p>
 
-The standard case measures **94 × 79 × 35.4 mm** above the grid. The images are CAD renders with the electronics omitted. The project has passed digital geometry and slicing checks.
+The standard case measures **91.2 × 79 × 34.4 mm** above the grid. The end views include the reference connectors and cooler. The other CAD views show the printed parts. The project has passed digital geometry and slicing checks.
 
-> **Print the R3.1 lid and R3 tray on plate 1.** If you already have an R3 tray, disable it before slicing. Keep your four-hole openGrid insert. Trays from before R3 use different catches. Try the locks on the empty case before fitting the board. Physical retention remains to be verified in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
+> **Print plate 1 for the standard case.** Reuse your four-hole openGrid insert. If you have an R4.1 or R4.2 tray and the jack fits, print just the R4.3 lid. The only change to the tray since R4.2 is a slightly larger round jack opening. The DC saddle needs the R4.2 or R4.3 standard tray.
+>
+> The R4.3 lid sits 1 mm lower. Replace the earlier R4.1 lid because its USB-end hooks can fuse to the guides. R4 and older lids lack the matching guide pockets. Try the locks on the empty tray before fitting the board. Physical retention remains to be verified in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
 
 ## Choose the plates
 
@@ -19,13 +21,14 @@ Open the [3MF](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) **as a project** in Bambu 
 
 | Plate | Parts | Estimated time | PETG |
 | --- | --- | ---: | ---: |
-| 1 | Standard tray with integrated buttons and Sweep lid | 3 h 40 min | 28.88 g |
+| 1 | Standard tray, DC saddle and Sweep lid | 3 h 46 min | 29.25 g |
 | 2 | Removable standard openGrid insert | 2 h 18 min | 20.15 g |
-| 3 | Optional DFR1250 tray and four spacers | 3 h 12 min | 22.61 g |
+| 3 | Optional DFR1250 tray and four spacers | 3 h 01 min | 21.42 g |
 
 - **New standard build** — print plates 1 and 2.
 - **Already have the Vane 08 insert** — print plate 1 only. The compatible insert has four corner screw holes and an arrow.
-- **DFR1250 build** — print plate 3, the lid from plate 1 and the insert from plate 2 if needed. In Bambu Studio, disable the standard tray on plate 1 before slicing. Plate 3 replaces that tray.
+- **Lid only** — On plate 1, disable the standard tray and DC saddle in Bambu Studio. Leave the lid grille down in its saved position, then slice and print plate 1.
+- **DFR1250 build** — print plate 3, the lid from plate 1 and the insert from plate 2 if needed. In Bambu Studio, disable the standard tray and DC saddle on plate 1 before slicing. Plate 3 replaces that tray.
 
 ## Print setup
 
@@ -43,39 +46,70 @@ The saved project targets a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bamb
 
 **Keep 100% fill and zero separate shell layers together on the case.** They produce four aligned solid layers across the 0.8 mm face. The engraved areas keep 1 mm of stock before engraving. Broad side panels are 0.86 mm thick. The 1.4 mm grille is integral to the lid. Expect a frosted finish on the bed-facing surface.
 
-## How the R3 lid locks
+## How the lid locks
 
-Four hooks snap under flat ledges in the tray. A straight lift brings the faces together with **0.64 mm of nominal overlap** after 0.20 mm of travel. The sloped sides of each hook and two centre springs draw the lid down. Six tapered side keys and two end keys locate the halves. The release slots let you push each hook inward to clear the ledge. See the [cutaway on page 3](Build_guide.pdf#page=3).
+Four hooks snap under 7.6 mm wide flat ledges. After 0.20 mm of lift the hooks have **0.82 mm of nominal overlap**, up from 0.64 mm in R3.1 and R4. The sloped sides and two centre springs draw the lid down. Each hook can be released with a thin plastic pick through its own slot. See the [cutaway on page 3](Build_guide.pdf#page=3).
+
+Eight short tongues on the tray engage 3.2 mm into pockets in the lid. Two tongues flank each hook, so squeezing either long wall loads both halves together. Each guide has 0.18 mm lateral clearance per face. Separate 0.40 mm slots on either side of each hook let its spring flex independently of the guide blocks.
+
+Recesses at the four hook roots recover 0.60 mm of flex length and leave 1.20 mm of roof. The distance from the end of the root taper to the bearing face is 10.1 mm, down from 10.5 mm on R4.1. Each spring leaf tapers from 1.66 mm at the root to 1.20 mm near the shoulder. The thinner leaves should take less force to release, but they may also flex out of engagement more easily under a lifting load. The flat ledges and 0.82 mm overlap stay the same. The two centre springs may feel stiffer on this lower lid. [Issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2) tracks how well the printed locks resist lifting and squeezing. The thicker band above the vents and the guide supports reduce flex locally while leaving room for the switch pads and the four-hole insert. Port positions, seam height and footprint are unchanged from R4.
 
 ## Insert, intake and cables
 
 - **Insert** — The tray has deeper lips on its two catches. The four-hole Vane 08 insert and the current insert have identical geometry. Nominal spring deflection rises from 0.14 to 0.34 mm. The four screws still clamp the corners after assembly.
-- **Intake** — The 42 mm grille follows the 41.03 mm opening in [LattePanda’s FIT1027 model](https://github.com/LattePandaTeam/LattePanda-3D-Models/blob/master/LattePanda%20IOTA/FIT1027%20Active%20Cooler.stp). The solid centre measures 27 mm across to match the 26.97 mm motor face. Twelve shorter swept ribs leave 83.6% of the ring between the motor and the intake lip open in projection. Actual cooling depends on the installed fan and case. The upward exhaust remains 59.6 × 9.2 mm.
-- **Ports** — The openings narrow towards the sockets. The lid closes the space above USB-A and HDMI. The two dividers are each 1.74 mm wide at the outside face. The thinner divider grew towards USB, preserving the HDMI side.
+- **Intake** — The 42 mm grille follows the 41.03 mm opening in [LattePanda’s FIT1027 model](https://github.com/LattePandaTeam/LattePanda-3D-Models/blob/master/LattePanda%20IOTA/FIT1027%20Active%20Cooler.stp). The solid centre measures 27 mm across to match the 26.97 mm motor face. Twelve shorter swept ribs leave 83.6% of the ring between the motor and the intake lip open in projection. Actual cooling depends on the installed fan and case. The single 59.6 × 8.2 mm exhaust is unobstructed.
+- **Lid clearance** — The 1.4 mm grille sits 0.95 mm above the FIT1027 intake rim and 1.55 mm above the modelled fan. The closest fixed step has 0.55 mm clearance. These are nominal CAD values with the standard hardware. Check that the lid seats freely without bowing or touching the cooler before applying power.
+- **Flat ends** — Both port faces and all four corners moved in by 1.4 mm from R3. The 0.9 mm end walls leave 0.50 mm per end for the existing insert. The seam runs 24.8 mm above the back, leaving a 9.6 mm lid. The tray surrounds every port, including a closed circle for the jack.
+- **Port fit** — USB-A, HDMI, Ethernet and USB-C sit about 1.6–1.7 mm behind the exterior. Each window flares by 0.08 mm per edge. The HDMI divider is 4.84 mm wide at the mouth. The microSD and USB-C ports have separate openings. Leave the thin bridge above stacked USB intact. The relief behind it lets the board tilt past the rim.
+- **Audio** — The 3.5 mm socket has a 5 mm outer barrel in the [reference model](CREDITS.md#lattepanda). It projects about 0.4 mm through a circular opening. Both R4.3 trays keep the bottom edge in place and increase the diameter from 5.9 to 6.0 mm. This raises the first layer spanning the hole by 0.20 mm. The stepped opening model gives about 0.27 mm minimum clearance when you guide the jack just below centre and about 0.16 mm with no downward guidance. Print sag can reduce either margin. Keep an earlier tray if the jack already fits.
 
-<img src="Views/Ports.png" width="65%" alt="Cable openings with the lid fitted. HDMI is on the left, single USB-A in the middle and stacked USB-A on the right.">
+<p>
+  <img src="Views/Ports.png" width="49%" alt="Lower end with HDMI, single USB-A and stacked USB-A from left to right">
+  <img src="Views/Ethernet.png" width="49%" alt="Upper end with exhaust, Ethernet, audio jack, card slot and USB-C">
+</p>
 
-The [fit checks](Source/check_fit.py) use rounded plug bodies, including 20.5 × 10 mm HDMI, 15.5 × 9.5 mm single USB-A, 16.5 × 7.5 mm stacked USB-A and 13.5 × 8 mm USB-C. These are sample dimensions. Square corners, right-angle boots and oversized adapters can need more space. Check that each plug seats fully without pressing on the plastic.
+**Check the first 2 mm behind the plug tip before printing.** The [fit checks](Source/check_fit.py) pass rounded slim plug bodies of 16 × 6.6 mm for HDMI, 13.9 × 6.9 mm for single USB-A, 13.7 × 6.8 mm per stacked USB-A, 16.8 × 13.4 mm for Ethernet and 10.6 × 5.2 mm for USB-C. The larger flat shoulders used for R3 do hit these tighter openings. The same cable can work if its narrow neck reaches through the wall. See the [port views and gauge sizes](Build_guide.pdf#page=4).
+
+## DC cable exit
+
+For the **standard R4.2 or R4.3 tray**, use the printed saddle and one **2.5 mm nylon cable tie** around the heat-shrunk pair. The saddle rests on the insert. Its tab fits the small slot under USB-C and its ring surrounds the corner post. A straight pull bears on the tray wall. Leave slack at the board connector and keep the sleeve clear of the USB-C socket. See [page 5](Build_guide.pdf#page=5).
+
+<p>
+  <img src="Views/Key.png" width="46%" alt="Saddle seated at the USB-C corner before installing the standoff">
+  <img src="Views/Saddle.png" width="50%" alt="A tie through the printed saddle holds the flat cable with the head towards microSD">
+</p>
+
+1. Disconnect power. Complete [assembly step 1](#assemble-and-mount) first, including the empty-tray lid test and insert installation. Thread the tie through the saddle from the microSD side, leaving the loop open. Slide the small foot tab into the slot at floor level. Fit the USB-C corner standoff through the ring onto the insert and start its screw from below. The ring goes **around** the post. Keep the original screw and standoff lengths. Fit the remaining three standoffs.
+2. Feed the assembled JST plug from outside through the empty USB-C window, wide edge parallel to the board. Lay the sleeved pair flat on the saddle. Allow enough slack to connect, tilt and later lift the board. Check the actual bend before tightening the tie.
+3. Seat the tie head low on the microSD side. Snug the tie by hand over the sleeve and trim the tail flush. Avoid marking or flattening the insulation. With the board disconnected, pull gently on the outside lead. If the sleeve or wires slip, or the saddle lifts, stop and correct the fit.
+4. Connect the fan and DC lead, then tilt the board in jack first. Check for clearance at the socket, the post and the tie head. The board should rest flat. For removal disconnect power, lift the board and unplug the lead. Remove the tie before withdrawing the cable.
+
+**Fit limits.** The 11.30 × 5.92 mm window clears a 10.2 × 5.0 mm rectangular gauge. The 5.4 mm wide flat-bottomed extension was checked with a rounded 4.8 × 2.8 mm sleeve. The 7 mm ring was checked with a standoff measuring 6.5 mm across its widest points. Use a mini tie up to 1.1 mm thick with a head within 5 × 5 × 5.8 mm. Verify the physical fit before use. Pull resistance, cable flexibility and printed tolerances remain untested. The separate DFR1250 tray retains the R4.1 round seat and needs independent cable restraint.
+
+The [FIT0903 photo](https://dfimg.dfrobot.com/enshop/FIT0903/FIT0903_Main_01.jpg) shows two leads. The [IOTA power guide](https://docs.lattepanda.com/content/iota_edition/powering/) describes parallel contact pairs on the board. Check polarity before applying power.
 
 ## Assemble and mount
 
-1. Disconnect power. Seat the insert from inside the tray with its snaps facing through the floor and its arrow towards Ethernet. Guide both spring tabs inwards if needed. Check that both catches return, the flange sits flat and all four holes line up. Test on the grid with the tray empty before fitting the electronics.
-2. Fit the cooler with the fins towards Ethernet and connect the fan. On a standard build, use the 18 mm standoffs and four M3 × 6 mm 90° countersunk screws from underneath. The screws also clamp the four insert ears. The lid needs no screws.
-3. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
-4. Align the open exhaust slot with Ethernet. [Check the lid fit](#check-the-lid-fit), repeat the button check and verify fan clearance. To mount, engage the two upper hooks first, then the lower springs. Support the tray when releasing the lower springs.
+1. Disconnect power. [Test the R4.3 lid on the empty tray](#check-the-lid-fit), then remove the lid. Seat the insert from inside the tray with its snaps facing through the floor and its arrow towards Ethernet. Guide both spring tabs inwards if needed. Check that both catches return, the flange sits flat and all four holes line up. Test on the grid with the tray empty before fitting the electronics.
+2. Choose the hardware for your tray before installing the 18 mm standoffs.
+   - **Standard tray** — For internal DC power, [fit the saddle before the corner post](#dc-cable-exit). Start four M3 × 6 mm 90° countersunk screws from underneath into the standoffs on the insert ears.
+   - **DFR1250 tray** — Remove the spacer brims. Place two 13.4 mm spacers under the 1.6 mm expansion board on the HDMI and USB-C side and two 15 mm spacers opposite. Use M3 × 20 mm screws through the stack and verify thread engagement in the standoffs. Check the ribbon and populated SSD separately. This tray needs its own cable restraint.
+3. With all four posts in place, connect the fan and any internal DC lead. Point the fins towards Ethernet. Raise the USB end about 16°, guide the jack just below the centre of its hole and gently lower the USB end while guiding the board towards Ethernet. If the jack catches, withdraw the board and check the upper edge of the round opening for sag. Lightly remove any stray plastic with the electronics out. Never force the tilt. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
+4. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
+5. Align the lid exhaust with Ethernet. [Repeat the lid tests with the board installed](#check-the-lid-fit), repeat the button check and verify fan clearance. To mount, engage the two upper hooks first, then the lower springs. Support the tray when releasing the lower springs.
 
-The optional tray adds 15 mm for a DFR1250. Remove the spacer brims. The two 13.4 mm spacers sit under the 1.6 mm expansion board on the HDMI and USB-C side. The two 15 mm spacers go opposite. Verify M3 × 20 mm screw engagement. The design accounts for the bare expansion board outline. Check the ribbon and populated SSD separately.
+**Smaller screw heads** — The 90° seats now start at 6.2 mm instead of 6.6 mm. The taper leaves 0.20 mm more plastic all around each hole. The M3 shank and the insert are unchanged. Ideal 5.4–6.0 mm heads sit 0.40–0.10 mm below the surface. Real screw rims vary. Tighten evenly by hand and check that the ears clamp before the screws bottom out. Stop if the plastic whitens or a head stands proud.
 
 ## Check the lid fit
 
 Try this first with an empty tray, then repeat with the board installed. Keep power disconnected and support the tray on a bench.
 
-1. Align the three short returns above USB and HDMI. Press the rim above each opposing pair of locks and the two centre springs. Confirm a hook is visible through every release slot. Keep pressure off the face and grille.
-2. Check that the seam is closed all the way around. Press opposite corners in turn and check for rocking or sliding. A light lift at an edge away from the release notches should leave the lid seated.
-3. To open the lid, remove the case from the grid and unplug cables. Start at the USB end. Push a thin, blunt plastic pick straight into a short horizontal slot just below the seam. Press the hook inward about 1 mm and gently lift that corner. A thin plastic shim at the seam can keep it from catching again.
+1. Check that all four hooks flex independently before assembly. Remove any stringing. Stop if a hook is fused to its neighbour. Align the lid exhaust with Ethernet. Line up both end keys and all eight side guides. Lower the lid squarely. Press the rim above each opposing pair of locks and the two centre springs. Keep pressure off the face and grille. Confirm a hook is visible through every release slot. If a slot looks empty, release latched hooks with a plastic pick as described in steps 3–4 below. Reseat once. Stop if any slot still looks empty.
+2. Check that the seam is closed all the way around. Press opposite corners in turn and check for rocking or sliding. Grip both long walls near the seam at each pair of hooks and at the centre. Check that squeezing does not lift the lid or release a corner. Hold the tray down and gently lift the rim beside the USB-end hook pair, then the Ethernet-end pair. Keep clear of the release slots. Neither pair should let go.
+3. To open the lid, remove the case from the grid and unplug cables. Start at the USB end. Push a thin, blunt plastic pick straight into a short horizontal slot just below the seam. Press only until the hook clears, then gently lift that corner. Stop if a hook binds or shows white stress marks. A thin plastic shim at the seam can keep it from catching again.
 4. Release the opposite USB-end hook, then the two nearer Ethernet. Lift the lid evenly past the centre springs. If it resists, recheck the four slots. Prying at a seam notch alone can damage a locked hook.
 
-If a corner springs back, the plastic whitens or a catch binds, stop and check for print debris and alignment. Please report the result in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2) with the tray version and affected edge.
+Use firm, steady pressure and check that each hook springs back when you remove the pick. Never force a stuck hook. Inspect the roots of all four hooks and both centre springs. Stop immediately if any bind, crack, turn white or fail to return. If the first cycle goes smoothly, inspect all six roots again after 5–10 opening and closing cycles. Please report the result in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2) with the tray version, affected edge, PETG brand, nozzle temperature and print orientation. Include how many cycles you tried and whether each pair resisted lifting, released easily with the pick and returned fully.
 
 ## Rebuild the design
 
@@ -90,11 +124,17 @@ python Source/project.py
 python Source/check_fit.py
 ```
 
-- [sweep.py](Source/sweep.py) generates all six unique solids. For a partial rebuild, pass one or more of `Tray`, `Lid`, `Grid` and `Expansion`. The expansion job includes both spacer sizes. STEP uses assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expanded assembly. STL uses print coordinates.
-- [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --lid-only` for a centred spare lid only if you already have an R3 tray. Review the plates and slice again after edits.
+Finish the rebuild by slicing the regenerated project in Bambu Studio and [checking the toolpaths](#check-a-bambu-studio-slice). Run the slice check after each re-slice of a lid, including a separate spare if you build one.
+
+- [sweep.py](Source/sweep.py) generates seven unique solids. The standard tray job includes the saddle. For a partial rebuild, pass one or more of `Tray`, `Lid`, `Grid` and `Expansion`. The expansion job includes both spacer sizes. STEP uses assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expanded assembly. STL uses print coordinates.
+- [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --lid-only` for a centred spare lid if you already have an R4.1, R4.2 or R4.3 tray. Review the plates and slice again after edits.
 - [Source/snaps](Source/snaps/) contains the two matching 6.8 mm input meshes and their OpenSCAD source. The Python build uses those meshes directly. See [credits and dependencies](CREDITS.md) for source details.
 
-Bambu Studio 02.09.02.65 sliced all three plates and the separate lid build. The CAD checks verify that a straight lift encounters the flat stops and a depressed hook clears them. They also check pick access, insert engagement and straight and flared cable housings. They do not predict print tolerances, grip force, fatigue or cooling performance.
+Bambu Studio 02.09.02.65 sliced all three plates and the separate lid build. The CAD checks verify that a straight lift encounters the flat stops and a depressed hook clears them. They also check the guide faces, switch gaps, pick access, the insert’s straight drop, sampled angled board entry, latch engagement, the jack, four head sizes, standoff clearance and straight and flared cable housings. They do not predict print tolerances, grip force, fatigue or cooling performance.
+
+### Check a Bambu Studio slice
+
+Export plain G-code from plate 1 with the supplied 0.20 mm layers and placement. Run `python Source/check_slice.py path/to/plate_1.gcode`. For a centred spare lid, add `--lid-only`. Keep the stock line widths and arc fitting off. The check verifies the lid placement and compares extrusion centre lines with the hook slots on the three recessed layers and the next 39 layers through the seam. It also checks for a printed edge on each side of each hook. Check the printed part separately for stringing or stuck hooks.
 
 ## Licence
 
