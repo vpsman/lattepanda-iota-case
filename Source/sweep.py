@@ -1,4 +1,4 @@
-"""VANE 10 · Sweep R3.1 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
+"""VANE 10 · Sweep R4 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
 Run python Source/sweep.py from the repository root. Dimensions in millimetres.
 STEP uses assembly coordinates, STL uses print coordinates.
 """
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INSERT_BIAS = 0.14
 SNAPS = list(product((-28, 28), (-14, 14)))
 X = 0
-W, D = 94.0, 79.0
+W, D = 91.2, 79.0
 R = 4.6
 FX = -10.8
 # The FIT1027 STEP gives a 41.03 mm lip and a 26.974 mm motor face.
@@ -28,7 +28,7 @@ MID_R = (HUB_R + GRILLE_R) / 2
 SPOKES = 12
 FLOOR = 2.4
 STAND = 18.0
-SEAM = 24.6
+SEAM = 24.8
 TOP = 35.4
 PCB = list(product((-40.5, 40.5), (-31.5, 31.5)))
 
@@ -66,51 +66,61 @@ def outer(z, h):
     return box(X, 0, W, D, z, h, R)
 
 
-# Rear of the reveal sits about 0.65 mm off the board edge. Each tuple
-# describes the socket-side and outside profiles as (Y min, Y max, sill).
-REAR = 44.65
+# Both flat ends have nominal 0.9 mm walls including their corner lands.
+# The four-hole plate reaches X=44.20, the board X=44.00.
+REAR = 44.70
 FRONT = W / 2
+JACK_Y, JACK_Z, JACK_R = -4.65, 18.35, 2.95
+# Socket-side Y min, Y max, Z min, Z max, corner radius. Trim to the
+# mating faces with clearance for slim plug noses. The card and USB-C
+# now have independent openings with a full two-path divider.
 USB_END = (
-    ((-29.0, -11.60, 3.95), (-29.57, -11.17, 3.40)),  # stacked USB-A
-    ((-8.70, 7.46, 12.40), (-9.43, 7.46, 11.80)),  # USB-A
-    ((9.20, 30.55, 11.70), (9.20, 30.80, 11.10)),  # HDMI
+    (-27.56, -13.18, 4.25, 19.60, 0.80),
+    (-7.86, 6.70, 13.70, 21.20, 0.90),
+    (11.70, 28.30, 13.40, 20.60, 1.00),
 )
 ETHERNET_END = (
-    ((-27.95, -9.10, 5.30), (-28.60, -8.45, 4.60)),  # RJ45
-    ((-9.55, 2.00, 13.30), (-9.90, 2.45, 12.70)),  # audio
-    ((-0.50, 17.50, 15.95), (-1.00, 18.00, 15.25)),  # microSD
-    ((15.00, 29.35, 14.25), (14.35, 30.00, 13.60)),  # USB-C
+    (-27.29, -9.74, 6.65, 20.80, 0.93),
+    (3.08, 15.50, 17.40, 21.00, 0.78),
+    (16.58, 27.88, 15.68, 21.60, 1.00),
 )
-
-
-def opening(sign, inside, outside, rise):
-    """Loft a U-shaped entrance. Continue the cut just beyond both faces."""
-
-    def profile(x):
-        t = (x - REAR) / (FRONT - REAR)
-        lo, hi, sill = (a + t * (b - a) for a, b in zip(inside, outside, strict=True))
-        z = sill + rise
-        r = 1.50
-        return (
-            c.Workplane("YZ", origin=(sign * x, 0, 0))
-            .moveTo(lo, SEAM + rise + 1)
-            .lineTo(lo, z + r)
-            .radiusArc((lo + r, z), -r)
-            .lineTo(hi - r, z)
-            .radiusArc((hi, z + r), -r)
-            .lineTo(hi, SEAM + rise + 1)
-            .close()
-            .val()
-        )
-
-    return c.Solid.makeLoft([profile(REAR - 0.1), profile(FRONT + 0.1)], ruled=True)
 
 
 def shell(z, h):
-    return box(0, 0, W - 3.6, D - 3.6, z, h, R - 1.8)
+    return box(0, 0, REAR * 2, D - 3.6, z, h, R - 1.8)
+
+
+def opening(sign, limits, rise):
+    lo, hi, bottom, top, r = limits
+
+    def section(x):
+        # Keep the entire header on one 0.20 mm print layer. A larger
+        # flare can start a thin, unsupported line ahead of the bridge.
+        flare = 0.08 * (x - REAR) / (FRONT - REAR)
+        wire = (
+            c.Workplane("YZ", origin=(sign * x, (lo + hi) / 2, (bottom + top) / 2 + rise))
+            .rect(hi - lo + 2 * flare, top - bottom + 2 * flare)
+            .val()
+        )
+        return wire.fillet2D(r + flare, wire.Vertices())
+
+    return c.Solid.makeLoft([section(REAR - 0.05), section(FRONT + 0.05)], ruled=True)
+
+
+def jack_bore(rise=0):
+    return c.Solid.makeCylinder(JACK_R, 3, (44, JACK_Y, JACK_Z + rise), (1, 0, 0))
+
+
+# The low corner of the stacked USB shell sweeps close to the rim
+# when the jack goes in first. Relieve only the INSIDE above that
+# opening, leaving one continuous line across the short bridge.
+def stack_clearance(rise):
+    return box(-44.40, -20.37, 1.44, 15.10, 18.90 + rise, 7.5)
 
 
 # y/z cross section mirrored across Y=0, extruded along X
+
+
 def yz(x, w, side, pts):
     return (
         c.Workplane("YZ", origin=(x - w / 2, 0, 0))
@@ -253,9 +263,9 @@ def keys(female=False, rise=0):
     z = SEAM + rise
     bottom = -0.22
     top = 1.44 if female else 1.20
-    w = 2.38 + (0.08 if female else 0)
     out = []
     for s in [-1, 1]:
+        w = 2.38 + (0.08 if female else 0)
         for x in KX:
             dx = 1.50 if female else 0.86
             pts = [
@@ -274,22 +284,40 @@ def keys(female=False, rise=0):
                 .extrude(2 * dx)
                 .val()
             )
-        # Clear the exhaust and both banks of port openings.
-        y = -33.2
-        out.append(
-            yz(
-                46.1 * s,
-                3.0 if female else 1.72,
-                1,
-                [
-                    (y - w + bottom, z + bottom),
-                    (y + w - bottom, z + bottom),
-                    (y + w - top, z + top),
-                    (y - w + top, z + top),
-                ],
-            )
-        )
+    out.append(end_key(-1, female, rise))
     return out
+
+
+def end_key(sign, female, rise=0):
+    # Reverse the Ethernet V so the cooler can tilt past the open rim.
+    y = -33.40
+    z = SEAM + rise
+    bottom = -0.22
+    top = 1.44 if female else 1.20
+    w = 2.06 + (0.08 if female else 0)
+    return yz(
+        (FRONT + REAR) / 2 * sign,
+        1.6 if female else 0.86,
+        1,
+        [
+            (y - w + bottom, z - sign * bottom),
+            (y + w - bottom, z - sign * bottom),
+            (y + w - top, z - sign * top),
+            (y - w + top, z - sign * top),
+        ],
+    )
+
+
+def cooler_entry(rise):
+    # Ease the inside of the rim over the projecting cooler edge.
+    z = SEAM + rise
+    return (
+        c.Workplane("XZ", origin=(0, 34.85, 0))
+        .polyline([(44.4, z - 1.6), (45.03, z - 0.97), (45.03, z + 0.5), (44.4, z + 0.5)])
+        .close()
+        .extrude(69.70)
+        .val()
+    )
 
 
 def ears(pocket=False):
@@ -303,15 +331,25 @@ def ears(pocket=False):
     ]
 
 
+# Keep the four-hole insert exactly as printed. Its original relief clears
+# the smaller cone cut into the tray, which carries the screw head load.
+M3_CLEARANCE = 3.4
+SEAT_DIAMETER = 6.2
+
+
 def screws(upper=False):
     tools = []
     for x, y in PCB:
-        tools.extend(
-            [
-                cyl(x, y, 1.84 if upper else 1.7, -1, 5),
-                cone(x, y, 3.6 if upper else 3.5, 1.80 if upper else 1.7, -0.2, 1.8),
-            ]
-        )
+        if upper:
+            tools.extend([cyl(x, y, 1.84, -1, 5), cone(x, y, 3.6, 1.80, -0.2, 1.8)])
+        else:
+            bore = M3_CLEARANCE / 2
+            rim = SEAT_DIAMETER / 2
+            # Start below the bed. A 90 degree cone loses 1 mm of radius
+            # per mm of depth. Smaller heads sit deeper in the same taper.
+            tools.extend(
+                [cyl(x, y, bore, -1, 5), cone(x, y, rim + 0.2, bore, -0.2, rim + 0.2 - bore)]
+            )
     return tools
 
 
@@ -370,39 +408,15 @@ KEY_R = 1.75
 RELIEF = 0.65
 
 
-def relief(x0, x1, s, lo, hi, end=False):
-    # 45 degree return into the rails. The thin flat is 2 contiguous paths.
-    outside = 47 if end else 39.5
-    a = REAR - 0.2 if end and lo < 20 else outside - 2.0
-    b = outside - WALL
-    sec = [(a, lo), (b, lo + b - a), (b, hi - b + a), (a, hi)]
-    if end:
-        return (
-            c.Workplane("XZ", origin=(0, x1, 0))
-            .polyline([(s * u, v) for u, v in sec])
-            .close()
-            .extrude(x1 - x0)
-            .val()
-        )
-    return yz((x0 + x1) / 2, x1 - x0, s, sec)
-
-
 def panel_cuts(cover=False, rise=0):
+    # 45 degree returns to the side rails above and below the thin flats.
     lo, hi = (26.5, 34.95) if cover else (2.75, 20.94 + rise)
+    a, b = SIDE - 2.0, SIDE - WALL
+    sec = [(a, lo), (b, lo + b - a), (b, hi - b + a), (a, hi)]
     tools = []
-    for s in [-1, 1]:
-        # The button jambs and webs at the connectors are structural.
-        tools.append(relief(-40.0, 40.0 if cover or s == 1 else 21.35, s, lo, hi))
-        if cover:
-            tools.append(relief(-32.4, 32.4, s, lo, hi, True))
-        else:
-            # Bring the thin wall back to full depth below each sill on a
-            # printable slope. Keep both dividers solid through their depth.
-            for inside, _ in ETHERNET_END if s == 1 else USB_END:
-                start, end, sill = inside
-                ceiling = sill + rise - 0.75
-                if ceiling - lo > 3.5:
-                    tools.append(relief(start + 0.8, end - 0.8, s, lo, ceiling, True))
+    for side in (-1, 1):
+        end = 40.0 if cover or side == 1 else 21.35
+        tools.append(yz((end - 40) / 2, end + 40, side, sec))
     return tools
 
 
@@ -503,31 +517,6 @@ def stops(x, r=0):
     return stops
 
 
-def lintels():
-    # A sloped top edge on each opening prints as part of the inverted lid.
-    # Size at the socket and flare towards the outside. The 45-degree inner
-    # lead-in grows from the shell and leaves clearance for the original tray.
-    parts = []
-    for (inside, _), z in zip(USB_END, (20.60, 22.60, 22.40), strict=True):
-        lo, hi = inside[:2]
-        section = [
-            (-FRONT, SEAM + 0.50),
-            (-FRONT, z + 0.80),
-            (-REAR, z),
-            (-REAR, SEAM - 0.55),
-            (-45.20, SEAM),
-            (-45.20, SEAM + 0.50),
-        ]
-        parts.append(
-            c.Workplane("XZ", origin=(0, hi - 0.35, 0))
-            .polyline(section)
-            .close()
-            .extrude(hi - lo - 0.70)
-            .val()
-        )
-    return parts
-
-
 def frame(rise=0):
     a = outer(FLOOR, SEAM - FLOOR + rise).cut(shell(FLOOR - 0.5, SEAM - FLOOR + rise + 1))
     tools = [lock_pocket(x, s, rise) for x in LOCKS for s in (-1, 1)]
@@ -536,9 +525,11 @@ def frame(rise=0):
     for side in (-1, 1):
         tools.append(box(-38, side * 39.5, 6, 2.1, SEAM + rise - 1.15, 2, 0.8))
     for sign, bank in ((-1, USB_END), (1, ETHERNET_END)):
-        # The narrow return lands on the floor outside the insert rebate.
-        a = a.fuse(box(sign * (REAR + 0.40), 0.2, 0.80, 61.2, FLOOR, SEAM + rise - FLOOR))
-        tools.extend(opening(sign, inside, outside, rise) for inside, outside in bank)
+        tools.extend(opening(sign, limits, rise) for limits in bank)
+    tools.extend(
+        [jack_bore(rise), stack_clearance(rise), cooler_entry(rise), end_key(1, True, rise)]
+    )
+
     tools.extend(panel_cuts(False, rise))
     tools.extend(pad_clearance(x, rise) for x in BUTTONS)
     for i in range(13):
@@ -662,10 +653,11 @@ def sweep():
 
 def lid():
     a = cham(outer(SEAM, TOP - SEAM), ">Z", 0.8)
-    a = cham(a, "<Z", 0.38)
+    a = cham(a, "<Z", 0.30)
     a = a.cut(shell(SEAM - 1, TOP - SEAM - 0.8))
-    # A single open slot sits directly over the fin outlet at the RJ45 edge.
-    tools = [box(46, 0, 6, 59.6, SEAM - 1, 33.8 - SEAM + 1)]
+    # Expose the full fin outlet with one uninterrupted slot.
+    tools = [box(46, 0, 6, 59.6, SEAM - 1, 10.2)]
+
     # The integral grille has 1.4 mm of material at the spokes.
     tools.append(cyl(FX, 0, GRILLE_R + 2.30, SEAM - 1, TOP - 1.4 - SEAM + 1))
     tools.extend(graphics())
@@ -674,7 +666,7 @@ def lid():
     tools.append(window())
     t = cut(a, tools + keys(True))
     locks = [lock_tab(x, s) for x in LOCKS for s in (-1, 1)]
-    return join(t, lintels() + locks + [detent(s) for s in (-1, 1)])
+    return join(t, [end_key(1, False)] + locks + [detent(s) for s in (-1, 1)])
 
 
 def lower_shell(rise=0):

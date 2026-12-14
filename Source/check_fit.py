@@ -6,13 +6,23 @@ import sweep as s
 # Sample overmoulds, in mm. These are clearance targets, not connector specs.
 # Name, end, centre Y and Z, width, height, corner radius.
 PLUGS = (
+    ("lower USB-A", -1, -20.37, 8.04, 13.7, 6.8, 0.75),
+    ("upper USB-A", -1, -20.37, 15.91, 13.7, 6.8, 0.75),
+    ("single USB-A", -1, -0.58, 17.46, 13.90, 6.9, 0.80),
+    ("HDMI", -1, 20.0, 17.0, 16.0, 6.6, 0.95),
+    ("Ethernet", 1, -18.52, 13.8, 16.8, 13.4, 0.85),
+    ("audio", 1, s.JACK_Y, s.JACK_Z, 9.0, 9.0, 4.49),
+    ("card slot", 1, 9.365, 19.22, 11.20, 1.1, 0.10),
+    ("USB-C", 1, 22.23, 18.65, 10.6, 5.2, 0.95),
+)
+
+# R3.1 blunt shoulders remain useful as negative controls. Report which
+# former targets would foul the narrower apertures.
+WIDE = (
     ("lower USB-A", -1, -20.37, 8.04, 16.5, 7.5, 1.3),
-    ("upper USB-A", -1, -20.37, 15.91, 16.5, 7.5, 1.3),
     ("single USB-A", -1, -0.58, 17.46, 15.5, 9.5, 1.5),
     ("HDMI", -1, 20.0, 17.0, 20.5, 10.0, 1.5),
     ("Ethernet", 1, -18.52, 13.8, 18.0, 16.0, 1.6),
-    ("audio", 1, -4.50, 18.12, 9.0, 9.0, 4.49),
-    ("card access", 1, 8.35, 19.1, 13.0, 5.0, 1.0),
     ("USB-C", 1, 22.23, 18.65, 13.5, 8.0, 1.5),
 )
 
@@ -94,26 +104,134 @@ def check_insert(tray, insert):
 
 
 def check_ports(tray, lid):
-    for name, sign, y, z, w, h, r in PLUGS:
+    # Start the overmould where the plug actually seats. Only the
+    # projecting barrel of the audio socket extends all the way to X=46.
+    ends = {}
+    for sign in (-1, 1):
+        region = s.box(sign * 44, 0, 7, 68, 2.4, 24)
+        ends[sign] = [a.intersect(region) for a in (tray, lid)]
+    for sample in PLUGS + WIDE:
+        name, sign, y, z, w, h, r = sample
+        x0 = {
+            "audio": 46.0,
+            "card slot": 43.1,
+            "USB-C": 43.97,
+            "Ethernet": 44.0,
+            "HDMI": 43.99,
+        }.get(name, 43.90)
+        tray_end, lid_end = ends[sign]
         plug = (
-            cq.Workplane("YZ", origin=(sign * 44, y, z))
+            cq.Workplane("YZ", origin=(sign * x0, y, z))
             .rect(w, h)
             .extrude(sign * 7)
             .edges("|X")
             .fillet(r)
             .val()
         )
-        gap = min(tray.distance(plug), lid.distance(plug))
+        gap = min(tray_end.distance(plug), lid_end.distance(plug))
+        if sample in WIDE:
+            print(f"{name} wide {w} x {h} mm body: {'blocked' if gap < 1e-5 else 'clear'}")
+            continue
         print(f"{name} clearance {gap:.2f} mm")
         assert gap > 0.24, name
         if name in ("upper USB-A", "single USB-A", "HDMI", "Ethernet", "USB-C"):
             # A second gauge flares out over the 3 mm behind the socket.
             sections = []
-            for x, width, height in [(44, w - 0.8, h - 0.8), (47, w, h + 1)]:
+            for x, width, height in [(x0, w - 0.8, h - 0.8), (x0 + 3, w, h + 1)]:
                 wire = cq.Workplane("YZ", origin=(sign * x, y, z)).rect(width, height).val()
                 sections.append(wire.fillet2D(r, wire.Vertices()))
             shoulder = cq.Solid.makeLoft(sections, ruled=True)
-            assert min(tray.distance(shoulder), lid.distance(shoulder)) > 0.24, name
+            assert min(tray_end.distance(shoulder), lid_end.distance(shoulder)) > 0.24, name
+
+
+def check_end_fit(tray, lid):
+    # The round barrel is offset slightly from the centre of its housing.
+    barrel = cq.Solid.makeCylinder(2.50, 2.0, (44, -4.649, 18.35), (1, 0, 0))
+    ends = [part.intersect(s.box(44, 0, 6, 66, 2.4, 32)) for part in (tray, lid)]
+    assert min(a.distance(barrel) for a in ends) > 0.43
+    for x, y in s.PCB:
+        region = tray.intersect(s.box(x, y, 11, 11, 2.45, 19))
+        assert region.distance(s.cyl(x, y, 3.25, 2.5, 18)) > 0.29
+    # Check the full uninterrupted outlet, including both end edges.
+    window = s.box(45, 0, 3, 59.6, s.SEAM, 9.2)
+    assert window.intersect(ends[1]).Volume() < 1e-5
+    # At the outside of the tray the jack must be a closed ring.
+    ring = cq.Solid.makeCylinder(3.72, 0.7, (44.8, s.JACK_Y, s.JACK_Z), (1, 0, 0)).cut(
+        s.jack_bore()
+    )
+    assert ring.cut(ends[0]).Volume() < 1e-5
+    print("Barrel, standoffs and exhaust clear.")
+
+
+def check_entry(tray):
+    """Lower the USB end while sliding the jack into the closed bore.
+
+    Sample poses in the assembly coordinate system. The standoffs have
+    to be seated in the tray first. The blocks bound the critical edges
+    of the cooler, board and stacked USB rather than the entire assembly.
+    """
+    wall = tray.intersect(s.box(45, 0, 4, 71, 3, 24))
+    opposite = tray.intersect(s.box(-45, -20.37, 4, 18, 3, 24))
+    barrel = cq.Solid.makeCylinder(2.50, 2.0, (44, -4.649, 18.35), (1, 0, 0))
+    pcb = s.box(42, 0, 4, 70, 20.4, 1.0)
+    cooler = s.box(42, 0, 3, 69, 24.5, 6.15)
+    stack = s.box(-42.4, -20.37, 3.0, 13.0, 4.835, 14.27)
+    poses = [
+        (16, -2.35, 0.25),
+        (16, -1.75, 0.08),
+        (16, -1.25, 0),
+        (16, -0.80, 0),
+        (14, -0.53, 0),
+        (13, -0.34, 0),
+        (12.5, -0.25, 0),
+        (12, -0.16, 0),
+        (11, -0.08, 0),
+        (10, 0, 0),
+        (9, 0.04, 0),
+        (8, 0.08, 0),
+        (6, 0.11, 0),
+        (4, 0.14, 0),
+        (2, 0.07, 0),
+        (0, 0, 0),
+    ]
+    for angle, dx, dz in poses:
+
+        def move(part, angle=angle, dx=dx, dz=dz):
+            return part.rotate((46, 0, 18.35), (46, 1, 18.35), angle).translate((dx, 0, dz))
+
+        for gauge in (barrel, pcb, cooler):
+            assert wall.distance(move(gauge)) > 0.08, (angle, dx)
+        assert opposite.distance(move(stack)) > 0.08, (angle, dx)
+    print("Sampled jack-first insertion clears both end walls.")
+
+
+def check_drop(tray, insert):
+    # Enclose the plate and its R1.8 ears in a rounded envelope. Add
+    # 0.25 mm all round, including the corner radii, for a straight drop.
+    b = insert.BoundingBox()
+    envelope = s.box(0, 0, b.xlen, b.ylen, -7, 10, 1.8)
+    assert insert.cut(envelope).Volume() < 1e-5
+    sweep = s.box(0, 0, b.xlen + 0.50, b.ylen + 0.50, 2.41, 42, 2.05)
+    assert tray.intersect(sweep).Volume() < 1e-5
+    print("Straight insert path clears both banks and the control side.")
+
+
+def check_screws(tray, insert):
+    # Ideal, sharp-edged 90 degree heads. Check bearing at each depth,
+    # including the interface with the original insert at Z=1.2.
+    for x, y in s.PCB:
+        zone = s.box(x, y, 8, 8, -0.1, 2.6)
+        seat = tray.intersect(zone)
+        ear = insert.intersect(zone)
+        for diameter in (5.4, 5.5, 5.8, 6.0):
+            z = (6.2 - diameter) / 2
+            screw = s.cone(x, y, diameter / 2, 1.5, z, diameter / 2 - 1.5).fuse(
+                s.cyl(x, y, 1.5, z, 6)
+            )
+            assert seat.intersect(screw).Volume() < 1e-6
+            assert ear.intersect(screw).Volume() < 1e-6
+            assert seat.intersect(screw.translate((0, 0, 0.03))).Volume() > 0.10
+    print("Four 90 degree seats accept 5.4 to 6.0 mm sample heads.")
 
 
 def check_grille(lid):
@@ -143,7 +261,12 @@ def main():
         tray = load(name).translate((0, 0, -rise))
         check_joint(tray, lid)
         check_ports(tray, lid)
-        check_insert(tray.translate((0, 0, rise)), insert)
+        check_end_fit(tray, lid)
+        check_entry(tray)
+        original = tray.translate((0, 0, rise))
+        check_drop(original, insert)
+        check_insert(original, insert)
+        check_screws(original, insert)
 
 
 if __name__ == "__main__":
