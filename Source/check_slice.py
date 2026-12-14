@@ -3,9 +3,12 @@
 import argparse
 import re
 from collections import defaultdict
+from itertools import product
 from pathlib import Path
 
 from shapely.geometry import LineString, MultiLineString, Point
+
+HOOK_X = (61, 106)
 
 
 def extrusions(path):
@@ -36,31 +39,42 @@ def extrusions(path):
     return layers
 
 
-def check_slots(path, centre_y):
-    layers = extrusions(path)
+def check_placement(layers, centre_y):
     # The stock layout places the tray and saddle entirely below Y=90.
     # Verify the lid outline at print Z=2 before probing specific slots.
     lid = [seg for seg in layers[2.0] if centre_y == 90 or min(a[1] for a in seg) > 90]
     # Centre lines sit half a 0.45 mm extrusion inside the 91.2 × 79 mm rim.
     expected = (44.625, centre_y - 39.275, 135.375, centre_y + 39.275)
-    if not lid or any(
-        abs(a - b) > 0.05 for a, b in zip(MultiLineString(lid).bounds, expected, strict=True)
+    rim = MultiLineString(lid)
+    # A half-turn leaves the outline unchanged. The hook pattern is asymmetric.
+    misplaced = not lid or any(
+        abs(a - b) > 0.02 for a, b in zip(rim.bounds, expected, strict=True)
+    )
+    if misplaced or any(
+        rim.distance(Point(cx + dx, centre_y + side * 36.8)) >= 0.20
+        for cx, dx, side in product(HOOK_X, (-5.36, 5.36), (-1, 1))
     ):
         raise ValueError(
-            "Unexpected placement. Restore the stock plate layout and use "
-            "--lid-only for the centred spare."
+            "Unexpected placement or missing hook edge. Restore the stock position "
+            "and orientation. Use --lid-only for the centred spare."
         )
+
+
+def check_slots(path, centre_y):
+    layers = extrusions(path)
+    check_placement(layers, centre_y)
     for z, segments in layers.items():
         lines = MultiLineString(segments)
-        for cx in (61, 106):
+        # Follow the rear gap as the wall steps inward at Z=1.8
+        # and the root taper ends at Z=2.0 in the stock slices.
+        start = 35.3 if z < 2 else 34
+        end = {1.4: 38.10, 1.6: 38.10, 1.8: 37.70}.get(z, 37.67)
+        for cx in HOOK_X:
             for side in (-1, 1):
 
                 def point(dx, radius, cx=cx, side=side):
                     return cx + dx, centre_y + side * radius
 
-                # The root flares towards the wall on the first three
-                # layers. Follow its rear slot out to the flanks.
-                start, end = (35.3, 37.76) if z < 2 else (34, 37.67)
                 for sign in (-1, 1):
                     where = (z, cx, side, sign)
                     edge = sign * 5.8
