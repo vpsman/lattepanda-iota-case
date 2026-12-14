@@ -1,4 +1,4 @@
-# Design prompt for Vane 10 Sweep R2
+# Design prompt for Vane 10 Sweep R3
 
 This is a consolidated prompt for the final design, reconstructed from the decisions made during prototyping. The supplied CAD files define the exact geometry.
 
@@ -16,7 +16,8 @@ Design a slim, single-colour, 3D-printable case for a LattePanda IOTA with the F
 ## Attachment and controls
 
 - Make the tray, lid and openGrid insert independently printable. Keep the insert compatible with the Vane 08 pattern. Use two directional hooks at the top and two symmetric spring snaps below, on 56 × 28 mm centre spacing. Keep the original four corner ears and arrow pointing towards Ethernet.
-- Seat the insert in the tray floor and clamp it with the four M3 × 6 mm countersunk board screws and 18 mm standoffs. Retain the original tray pockets. Give the six tapered lid clips 0.40 mm nominal deflection and 0.75 mm seated engagement. Keep the tapered locating keys to limit play. Change only the tray side of the insert catches for 0.34 mm nominal spring deflection. Reuse the four-hole plate unchanged. Include release notches. Avoid separate lid and insert fasteners.
+- Seat the insert in the tray floor and clamp it with the four M3 × 6 mm countersunk board screws and 18 mm standoffs. Keep the four-hole plate unchanged and give its two catches 0.34 mm nominal spring deflection through the tray geometry. Avoid separate lid and insert fasteners.
+- Redesign the lid and tray as a matched pair. Add four positive locks with a flat shoulder under a 6.4 mm wide ledge. Retain at least 0.6 mm of overlap when the stop engages. Recess the hook behind a release slot for a thin plastic pick. Support each printed shoulder at both ends. Use the sloped sides, two centre springs and tapered locating keys to keep the seam seated and limit play. Check that an upward lift encounters a hard stop, that pushing the hook inward clears the stop and that the moving tips clear the board and cooler.
 - Print both fingertip buttons into the right side of the tray. Hide each spring behind the wall. Place power below reset when mounted. Recess power 0.50 mm and reset 0.76 mm. Keep the surrounding side flat, with no external guard or tool required.
 - Centre the 5.4 × 6.6 mm keys over the switch faces at (25.795, −35.76, 19.49) and (33.740, −35.76, 19.49) in the standard assembly. Allow 0.40 mm free movement before contact, 0.60 mm clearance behind the outer wall and independent travel stops. Aim to prevent a normal grip from pressing either switch.
 - Make a separate DFR1250 expansion tray, 15 mm deeper, retaining the same lid and insert. Include two 13.4 mm and two 15 mm spacer sleeves. Flag the need to verify the populated SSD and cable clearances.

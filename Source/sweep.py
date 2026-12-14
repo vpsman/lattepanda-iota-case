@@ -1,4 +1,4 @@
-"""VANE 10 · Sweep R2 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
+"""VANE 10 · Sweep R3 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
 Run python Source/sweep.py from the repository root. Dimensions in millimetres.
 STEP uses assembly coordinates, STL uses print coordinates.
 """
@@ -119,71 +119,134 @@ def yz(x, w, side, pts):
     )
 
 
-# Keep the Vane 10 tray pockets fixed. Values are radial distances from
-# the midplane of the case (mm), mirrored for the two long sides.
-CLIPS = (-29.0, -6.0, 17.0)
-TAB_W = 9.2
-KX = (-18.0, 5.0)
-RAMP = 0.80
-POCKET_REF = 38.40
-POCKET_OFFSET = 0.20  # Fixed offsets of the original tray, independent of the new lid.
-HOOK_Z = 22.60
-SEATED_Y = POCKET_REF - POCKET_OFFSET + (22.80 - HOOK_Z) / RAMP
-LID_BIAS = 0.40
-HOOK_Y = SEATED_Y + LID_BIAS
+# Four positive locks take lift loads. Two separate detents draw the long
+# edges down. Radial coordinates below are mirrored for the opposite side.
+LOCKS = (-29.0, 16.0)
+DETENT = -6.0
+KX = (-18.0, 5.0, 31.0)
+WALL_IN = 37.70
+TOE = 38.70
+BEARING_Z = 22.40
+LEDGE_Z = 22.60
+LOCK_W = 10.40
+FLAT_W = 7.20
+STOP_W = 6.40
+BIAS = 0.16
+RELEASE = TOE - WALL_IN + 0.15
 
 
-def lid_tab(x, side, deflection=0):
-    """Taper from the reinforced root to a thinner, flexible free end.
-
-    The short vertical land keeps the hook from ending in a single sharp
-    line. Deflection is a free-end displacement gauge for the fit checks.
-    """
+def lock_tab(x, side, deflection=0):
+    """Flat hook backed by a tapered leaf. Deflection gauges the free end."""
     d = deflection
-    neck = 37.30
-    shoulder_z = HOOK_Z + RAMP * (HOOK_Y - neck)
-    return yz(
+    neck = 37.45
+    # In print orientation the two 45 degree cheeks support the ends of
+    # the short bridge across the square shoulder. They also preload the seam.
+    shoulder = BEARING_Z + TOE - neck
+    leaf = yz(
         x,
-        TAB_W,
+        LOCK_W,
+        side,
+        [
+            (34.95, 33.92),
+            (35.62, 32.90),
+            (36.08 - d, shoulder),
+            (36.18 - d, 22.30),
+            (36.60 - d, 21.40),
+            (36.60 - d, 20.20),
+            (37.36 - d, 20.20),
+            (TOE - d, 21.50),
+            (TOE - d, BEARING_Z),
+            (neck - d, BEARING_Z),
+            (neck - d, shoulder),
+            (neck, 32.90),
+            (37.70, 33.75),
+            (37.70, 33.92),
+        ],
+    )
+    w = (LOCK_W - FLAT_W) / 2
+    cheeks = [
+        yz(
+            x + sign * (FLAT_W + w) / 2,
+            w,
+            side,
+            [(neck - d, BEARING_Z), (TOE - d, BEARING_Z), (neck - d, shoulder)],
+        )
+        for sign in (-1, 1)
+    ]
+    return join(leaf, cheeks)
+
+
+def lock_pocket(x, side, rise=0):
+    """A square stop over a recessed pick slot. Only the cheeks ride ramps."""
+    top = LEDGE_Z + rise
+    width = LOCK_W + 0.80
+    # Bridge the 0.8 mm outer skin two layers before starting the ledge.
+    # Otherwise the slicer starts an unanchored loop above the pick slot.
+    slot = box(x, side * 38.65, STOP_W, 2.70, top - 1.60, 1.20)
+    slot = c.Workplane(obj=slot).edges("|Y and <Z").fillet(0.45).val()
+    # Separate recesses flank the central ledge. Leave 0.40 mm axial
+    # clearance between the edge of the stop and each sloping cheek.
+    w = (width - STOP_W) / 2
+    recess = box(x, side * 37.90, STOP_W, 1.60, 20.5 + rise, LEDGE_Z - 20.5)
+
+    high = BEARING_Z + TOE - BIAS + rise
+    flanks = [
+        yz(
+            x + sign * (STOP_W + w) / 2,
+            w,
+            side,
+            [
+                (37.3, 20.5 + rise),
+                (38.70, 20.5 + rise),
+                (38.70, high - 38.70),
+                (37.3, high - 37.3),
+            ],
+        )
+        for sign in (-1, 1)
+    ]
+    return join(recess, [slot, *flanks])
+
+
+def detent(side, deflection=0):
+    # The middle pair can cam out after unlocking the corner hooks.
+    d = deflection
+    return yz(
+        DETENT,
+        9.2,
         side,
         [
             (34.95, 33.92),
             (35.58, 32.90),
-            (36.10 - d, shoulder_z),
+            (36.10 - d, 23.84),
             (36.10 - d, 22.65),
             (36.40 - d, 21.20),
             (37.25 - d, 21.20),
-            (HOOK_Y - d, HOOK_Z - 0.24),
-            (HOOK_Y - d, HOOK_Z),
-            (neck - d, shoulder_z),
-            (neck, 32.90),
+            (38.85 - d, 22.36),
+            (38.85 - d, 22.60),
+            (37.30 - d, 23.84),
+            (37.30, 32.90),
             (37.70, 33.75),
             (37.70, 33.92),
         ],
     )
 
 
-def latch_pocket(x, side, rise):
-    # The seated hook runs parallel to this ramp. Changing lid preload
-    # must never move the bearing surface of an already printed tray.
-    def roof(y):
-        return 22.8 + RAMP * (POCKET_REF - y - POCKET_OFFSET)
-
+def detent_pocket(side, rise):
     return yz(
-        x,
-        TAB_W + 0.60,
+        DETENT,
+        9.8,
         side,
         [
             (37.35, 21.32 + rise),
             (38.70, 21.32 + rise),
-            (38.70, roof(38.70) + rise),
-            (37.35, roof(37.35) + rise),
+            (38.70, 22.40 + rise),
+            (37.35, 23.48 + rise),
         ],
     )
 
 
 def keys(female=False, rise=0):
-    # A V on each end constrains Y. Four side keys carry X shear.
+    # A V on each end constrains Y. Six side keys carry X shear.
     # The flanks have 0.08 mm horizontal relief when seated.
     z = SEAM + rise
     bottom = -0.22
@@ -465,7 +528,8 @@ def lintels():
 
 def frame(rise=0):
     a = outer(FLOOR, SEAM - FLOOR + rise).cut(shell(FLOOR - 0.5, SEAM - FLOOR + rise + 1))
-    tools = [latch_pocket(x, s, rise) for x in CLIPS for s in (-1, 1)]
+    tools = [lock_pocket(x, s, rise) for x in LOCKS for s in (-1, 1)]
+    tools.extend(detent_pocket(s, rise) for s in (-1, 1))
     # Finger access at the lid seam, on the two long edges.
     for side in (-1, 1):
         tools.append(box(-38, side * 39.5, 6, 2.1, SEAM + rise - 1.15, 2, 0.8))
@@ -607,7 +671,8 @@ def lid():
     tools.extend(panel_cuts(True))
     tools.append(window())
     t = cut(a, tools + keys(True))
-    return join(t, lintels() + [lid_tab(x, s) for x in CLIPS for s in (-1, 1)])
+    locks = [lock_tab(x, s) for x in LOCKS for s in (-1, 1)]
+    return join(t, lintels() + locks + [detent(s) for s in (-1, 1)])
 
 
 def lower_shell(rise=0):

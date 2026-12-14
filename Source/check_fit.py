@@ -1,7 +1,5 @@
 """Check generated STEP geometry. These gauges do not predict clip forces."""
 
-from itertools import product
-
 import cadquery as cq
 import sweep as s
 
@@ -23,21 +21,59 @@ def load(name, folder=s.ROOT / "build" / "CAD"):
     return cq.importers.importStep(str(folder / (name + ".step"))).val()
 
 
+def check_lock(rail, x, side):
+    # At first the two sloped cheeks preload the seam. 0.20 mm of axial
+    # movement brings the flat faces together with 0.64 mm overlap left.
+    free = s.lock_tab(x, side)
+    seated = s.lock_tab(x, side, s.BIAS)
+    released = s.lock_tab(x, side, s.RELEASE)
+    at_stop = s.lock_tab(x, side, s.BIAS + 0.20)
+
+    def hits(tab, lift):
+        return rail.intersect(tab.translate((0, 0, lift))).Volume() > 1e-5
+
+    assert hits(free, 0) and not hits(seated, 0)
+    assert hits(s.lock_tab(x, side, s.BIAS - 0.02), 0)
+    assert not hits(at_stop, 0.20)
+    # Isolate the flat part. The original ramp design would continue up
+    # and in. The new stop must still block a nearly retracted hook.
+    stop = rail.intersect(s.box(x, side * 38.6, 6.0, 2.0, 22.6, 1.0))
+    for travel in (0.41, 0.95):
+        hook = s.lock_tab(x, side, travel).translate((0, 0, 0.25))
+        assert stop.intersect(hook).Volume() > 0.01, (x, side, travel)
+    # A thin pick can push the vertical face without hitting the wall.
+    pick = s.box(x, side * 38.8, 3.0, 2.5, 21.65, 0.45)
+    assert rail.distance(pick) > 0.09 and seated.intersect(pick).Volume() > 0.1
+    assert abs(released.distance(pick)) < 1e-5
+    for lift in (0, 0.25, 0.60, 1.6, 2.8, 3.2, 4.4):
+        assert not hits(released, lift), (x, side, lift)
+    assert not hits(free, 4.4)
+
+
 def check_joint(tray, lid):
-    # Only the six uncompressed hooks should intersect a fully seated tray.
+    # Only the two cheeks of each lock and the two centre detents may
+    # overlap in the relaxed CAD export. The keys and port returns must fit.
     clashes = tray.intersect(lid).Solids()
-    assert len(clashes) == 6, [solid.Center() for solid in clashes]
-    for x, side in product(s.CLIPS, (-1, 1)):
-        assert any(abs(a.Center().x - x) < 0.01 and a.Center().y * side > 37.7 for a in clashes)
-        rail = tray.intersect(s.box(x, side * 38, 12, 10, 20.5, 5.5))
+    assert len(clashes) == 10, [solid.Center() for solid in clashes]
+    for side in (-1, 1):
+        for x in s.LOCKS:
+            assert (
+                sum(abs(a.Center().x - x) < 5.3 and a.Center().y * side > 37.7 for a in clashes)
+                == 2
+            )
+            rail = tray.intersect(s.box(x, 38 * side, 12, 10, 19.5, 7))
+            check_lock(rail, x, side)
+        assert any(
+            abs(a.Center().x - s.DETENT) < 0.01 and a.Center().y * side > 37.7 for a in clashes
+        )
+        rail = tray.intersect(s.box(s.DETENT, side * 38, 12, 10, 20.5, 5.5))
         for lift in (0, 0.2, 0.6, 1.8):
             d = min(0.40 + lift / 0.8, 1.15)
-            # Both sides of contact must agree within 0.02 mm.
             for delta in (0, -0.02):
-                tab = s.lid_tab(x, side, d + delta).translate((0, 0, lift))
+                tab = s.detent(side, d + delta).translate((0, 0, lift))
                 contact = rail.intersect(tab).Volume() > 1e-5
-                assert contact == (delta < 0), (x, side, lift, delta)
-    print("All six hooks clear the ramps at the expected displacement.")
+                assert contact == (delta < 0), (side, lift, delta)
+    print("Four square stops block lift and clear on release. Both centre detents engage.")
 
 
 def check_insert(tray, insert):
