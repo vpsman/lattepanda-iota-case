@@ -1,4 +1,4 @@
-"""VANE 10 · Sweep R4.2 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
+"""VANE 10 · Sweep R4.3 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
 Run python Source/sweep.py from the repository root. Dimensions in millimetres.
 STEP uses assembly coordinates, STL uses print coordinates.
 """
@@ -29,7 +29,10 @@ SPOKES = 12
 FLOOR = 2.4
 STAND = 18.0
 SEAM = 24.8
-TOP = 35.4
+# Lower the roof five print layers. Keep the locks and guides referenced
+# to the same tray seam, moving only their roots with the roof.
+TOP = 34.4
+OUTLET_H = TOP - 1.4 - SEAM
 PCB = list(product((-40.5, 40.5), (-31.5, 31.5)))
 
 
@@ -207,6 +210,7 @@ TOE = 38.70
 BEARING_Z = 22.40
 LEDGE_Z = 22.60
 LOCK_W = 11.20
+LEAF_GAP = 0.40
 FLAT_W = 8.40
 STOP_W = 7.60
 BIAS = 0.16
@@ -226,8 +230,8 @@ def lock_tab(x, side, deflection=0):
         LOCK_W,
         side,
         [
-            (34.95, 33.92),
-            (35.62, 32.90),
+            (34.95, TOP - 1.48),
+            (35.62, TOP - 2.50),
             (36.08 - d, shoulder),
             (36.18 - d, 22.30),
             (36.60 - d, 21.40),
@@ -237,9 +241,9 @@ def lock_tab(x, side, deflection=0):
             (TOE - d, BEARING_Z),
             (neck - d, BEARING_Z),
             (neck - d, shoulder),
-            (neck, 32.90),
-            (37.70, 33.75),
-            (37.70, 33.92),
+            (neck, TOP - 2.50),
+            (37.70, TOP - 1.65),
+            (37.70, TOP - 1.48),
         ],
     )
     w = (LOCK_W - FLAT_W) / 2
@@ -294,8 +298,8 @@ def detent(side, deflection=0):
         9.2,
         side,
         [
-            (34.95, 33.92),
-            (35.58, 32.90),
+            (34.95, TOP - 1.48),
+            (35.58, TOP - 2.50),
             (36.10 - d, 23.84),
             (36.10 - d, 22.65),
             (36.40 - d, 21.20),
@@ -303,9 +307,9 @@ def detent(side, deflection=0):
             (38.85 - d, 22.36),
             (38.85 - d, 22.60),
             (37.30 - d, 23.84),
-            (37.30, 32.90),
-            (37.70, 33.75),
-            (37.70, 33.92),
+            (37.30, TOP - 2.50),
+            (37.70, TOP - 1.65),
+            (37.70, TOP - 1.48),
         ],
     )
 
@@ -497,7 +501,7 @@ RELIEF = 0.65
 
 def panel_cuts(cover=False, rise=0):
     # 45 degree returns to the side rails above and below the thin flats.
-    lo, hi = (26.5, 34.95) if cover else (2.75, 16.65 + rise)
+    lo, hi = (26.5, TOP - 0.45) if cover else (2.75, 16.65 + rise)
     a, b = SIDE - 2.0, SIDE - WALL
     sec = [(a, lo), (b, lo + b - a), (b, hi - b + a), (a, hi)]
     tools = []
@@ -756,7 +760,7 @@ def lid():
     a = cham(a, "<Z", 0.30)
     a = a.cut(shell(SEAM - 1, TOP - SEAM - 0.8))
     # Expose the full fin outlet with one uninterrupted slot.
-    tools = [box(46, 0, 6, 59.6, SEAM - 1, 10.2)]
+    tools = [box(46, 0, 6, 59.6, SEAM - 1, OUTLET_H + 1)]
 
     # The integral grille has 1.4 mm of material at the spokes.
     tools.append(cyl(FX, 0, GRILLE_R + 2.30, SEAM - 1, TOP - 1.4 - SEAM + 1))
@@ -767,6 +771,14 @@ def lid():
     t = cut(a, tools + [end_key(-1, True)])
     backs = [socket_back(x, w, side) for side in (-1, 1) for x, w in GUIDES]
     pockets = [guide_socket(x, w, side) for side in (-1, 1) for x, w in GUIDES]
+    # Relieve the backs and inside skin together before adding the leaves.
+    # Keep 0.40 mm on both flanks and 0.45 mm behind each straight leaf.
+    # The narrowest pocket end wall is 0.49 mm. Tongues stay unchanged.
+    for x in LOCKS:
+        for side in (-1, 1):
+            pockets.append(
+                box(x, side * 36.40, LOCK_W + 2 * LEAF_GAP, 3.0, SEAM - 1, TOP - SEAM - 0.8)
+            )
     t = cut(join(t, backs), pockets)
     locks = [lock_tab(x, s) for x in LOCKS for s in (-1, 1)]
     return join(t, [end_key(1, False)] + locks + [detent(s) for s in (-1, 1)])

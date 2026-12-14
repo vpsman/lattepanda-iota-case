@@ -94,7 +94,7 @@ def keep_lid(data, model, settings):
     for instance in plate.findall("model_instance"):
         if meta(instance, "object_id").get("value") != uid:
             plate.remove(instance)
-    meta(plate, "plater_name").set("value", "Sweep R4.1 lid only")
+    meta(plate, "plater_name").set("value", "Sweep R4.3 lid only")
     cuts = ET.fromstring(data["Metadata/cut_information.xml"])
     for parent, key, keep in (
         (model.find("{*}resources"), "id", uid),
@@ -143,19 +143,19 @@ def main():
     model = ET.fromstring(data["3D/3dmodel.model"])
     settings = ET.fromstring(data["Metadata/model_settings.config"])
     model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-14"
-    title = "LattePanda IOTA · Vane 10 Sweep R4.2"
+    title = "LattePanda IOTA · Vane 10 Sweep R4.3"
     filename_out = TEMPLATE.name
     origins = ORIGINS
     if not args.lid_only:
-        meta(settings.find("plate"), "plater_name").set("value", "R4.2 tray + DC saddle + R4.1 lid")
+        meta(settings.find("plate"), "plater_name").set("value", "R4.2 tray + DC saddle + R4.3 lid")
     if args.lid_only:
         keep_lid(data, model, settings)
         title += " lid only"
-        filename_out = "IOTA_Sweep_R4_1_Lid_only.3mf"
+        filename_out = "IOTA_Sweep_R4_3_Lid_only.3mf"
         origins = ORIGINS[:1]
     model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
     names = {
-        "02_Sweep.stl": "Sweep R4.1 lid - 27 mm hub",
+        "02_Sweep.stl": "Sweep R4.3 lid - 27 mm hub",
         "01_Tray.stl": "Flat lead tray R4.2",
         "04_Saddle.stl": "DC saddle - 2.5 mm cable tie",
         "Tray_M2.stl": "DFR1250 tray +15 mm R4.1",

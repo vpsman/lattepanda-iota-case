@@ -1,5 +1,7 @@
 """Check generated STEP geometry. These gauges do not predict clip forces."""
 
+from itertools import product
+
 import cadquery as cq
 import sweep as s
 
@@ -61,6 +63,17 @@ def check_lock(rail, x, side):
     # Avoid solving grip by moving the hooks into the board or cooler.
     assert released.distance(s.box(0, 0, 88, 70, 20.4, 1)) > 0.23
     assert released.distance(s.box(0, 0, 87, 69, 21.4, 11)) > 0.23
+
+
+def check_free_leaves(lid):
+    # Inspect the exported solid. A regenerated tab alone cannot reveal
+    # a fuse to either guide, or to the skin, anywhere along the free span.
+    for x, side in product(s.LOCKS, (-1, 1)):
+        section = s.box(x, 37 * side, s.LOCK_W + 4, 6, s.SEAM + 0.01, s.TOP - 2.5 - s.SEAM - 0.01)
+        pieces = lid.intersect(section).Solids()
+        assert len(pieces) == 2, (x, side, "hook joined to housing")
+        assert pieces[0].distance(pieces[1]) > 0.39, (x, side, "hook gap too narrow")
+    print("All four printed hook leaves are independent of the guide blocks and skin.")
 
 
 def check_joint(tray, lid):
@@ -182,7 +195,7 @@ def check_end_fit(tray, lid):
         region = tray.intersect(s.box(x, y, 11, 11, 2.45, 19))
         assert region.distance(s.cyl(x, y, 3.25, 2.5, 18)) > 0.29
     # Check the full uninterrupted outlet, including both end edges.
-    window = s.box(45, 0, 3, 59.6, s.SEAM, 9.2)
+    window = s.box(45, 0, 3, 59.6, s.SEAM, 8.2)
     assert window.intersect(ends[1]).Volume() < 1e-5
     # At the outside of the tray the jack must be a closed ring.
     ring = cq.Solid.makeCylinder(3.72, 0.7, (44.8, s.JACK_Y, s.JACK_Z), (1, 0, 0)).cut(
@@ -255,7 +268,10 @@ def check_entry(tray, expansion=False):
         def move(part, angle=angle, dx=dx, dz=dz):
             return part.rotate((46, 0, 18.35), (46, 1, 18.35), angle).translate((dx, 0, dz))
 
-        for gauge in (barrel, pcb, cooler):
+        # The crown of the circular jack opening is the tightest part of
+        # the tilt for the barrel. Track it separately from the board edge.
+        assert wall.distance(move(barrel)) > 0.14, (angle, dx)
+        for gauge in (pcb, cooler):
             assert wall.distance(move(gauge)) > 0.08, (angle, dx)
         assert opposite.distance(move(stack)) > 0.08, (angle, dx)
         assert sleeve.distance(move(usb_c)) > 1.3, (angle, dx)
@@ -351,6 +367,23 @@ def check_vent(tray):
     print("Two 1.8 mm round gauges clear the last vent on the plain side.")
 
 
+def check_roof(lid):
+    """FIT1027 gauges at the installed height above the standard tray floor."""
+    # The shroud reaches Z32.05 around the intake. Check the narrow perimeter
+    # and the local step under the grille separately, including blind markings.
+    assert abs(lid.BoundingBox().zmax - 34.4) < 1e-5
+    crown = s.box(0, 0, 87, 69, 31.95, 0.10)
+    lip = s.cyl(-10.8, 0, 22, 31.95, 0.10).cut(s.cyl(-10.8, 0, 20.51, 31.9, 0.25))
+    fan = s.cyl(-10.8, 0, 20.5, 31.35, 0.10)
+    assert lid.distance(crown) > 0.54
+    assert lid.distance(lip) > 0.94
+    assert lid.distance(fan) > 1.54
+    for x, y in s.PCB:
+        # A 6 mm diameter, 3.5 mm high head in each cooler recess.
+        assert lid.distance(s.cyl(x, y, 3.0, 25.65, 3.5)) > 0.9
+    print("Reduced roof clears the cooler, fan, intake rim and four sample screw heads.")
+
+
 def check_grille(lid):
     """Check the exported grille against the FIT1027 face and intake lip."""
     # A slice below the blind hub markings must be solid across the motor.
@@ -372,6 +405,8 @@ def check_grille(lid):
 def main():
     lid = load("02_Sweep")
     check_grille(lid)
+    check_roof(lid)
+    check_free_leaves(lid)
     insert = load("03_Grid")
     for name, rise in (("01_Tray", 0), ("Tray_M2", 15)):
         print(name)
