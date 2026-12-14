@@ -1,4 +1,4 @@
-# Design prompt for Vane 10 Sweep
+# Design prompt for Vane 10 Sweep R3.1
 
 This is a consolidated prompt for the final design, reconstructed from the decisions made during prototyping. The supplied CAD files define the exact geometry.
 
@@ -9,13 +9,15 @@ Design a slim, single-colour, 3D-printable case for a LattePanda IOTA with the F
 ## Fit and airflow
 
 - Use the [official IOTA board and cooler models](https://github.com/LattePandaTeam/LattePanda-3D-Models/tree/master/LattePanda%20IOTA) to locate the ports, mounting holes, switches, fan and fins. Model in millimetres with the Ethernet edge at +X, uppermost when mounted.
-- Aim for a 94 × 79 × 35.6 mm case above the grid. Leave a single 59.6 × 9.2 mm exhaust slot over the cooler fins. Integrate a flush, open fan grille into the lid with 15 swept spokes, a solid centre and three recessed diagonal marks. Omit dust mesh.
-- Use 0.86 mm broad side panels, a 1 mm lid face and a 1.4 mm grille. Retain thicker sections around the corners, clips, seams, button mechanisms and port openings. Recess the IOTA lettering and button symbols so the design works with one spool.
+- Aim for a 94 × 79 × 35.4 mm case above the grid. Leave a single 59.6 × 9.2 mm exhaust slot over the cooler fins. Integrate a flush, open 42 mm grille over the 41.03 mm intake, centred at (−10.8, 0) with 12 short swept spokes, a 27 mm solid centre over the 26.97 mm motor face and three recessed diagonal marks. Keep at least 81% of the intake ring open in projection. Keep the R3 tray and lid locks unchanged. Omit dust mesh.
+- Use 0.86 mm broad side panels, a 0.8 mm lid face with 1 mm stock behind the markings and a 1.4 mm grille. Retain thicker sections around the corners, clips, seams, button mechanisms and port openings. Recess the IOTA lettering and button symbols so the design works with one spool.
+- Taper the port openings towards the sockets. Leave room for chunky cable housings. Make both dividers 1.74 mm wide at the mouth by adding material on the single USB-A side of the HDMI divider. Close the excess space above the USB and HDMI plugs with sloped returns on the lid. Keep the board insertable from above.
 
 ## Attachment and controls
 
 - Make the tray, lid and openGrid insert independently printable. Keep the insert compatible with the Vane 08 pattern. Use two directional hooks at the top and two symmetric spring snaps below, on 56 × 28 mm centre spacing. Keep the original four corner ears and arrow pointing towards Ethernet.
-- Seat the insert in the tray floor and clamp it with the four M3 × 6 mm countersunk board screws and 18 mm standoffs. Use six preloaded lid clips and tapered locating keys to limit play. Include release notches. Avoid separate lid and insert fasteners.
+- Seat the insert in the tray floor and clamp it with the four M3 × 6 mm countersunk board screws and 18 mm standoffs. Keep the four-hole plate unchanged and give its two catches 0.34 mm nominal spring deflection through the tray geometry. Avoid separate lid and insert fasteners.
+- Redesign the lid and tray as a matched pair. Add four positive locks with a flat shoulder under a 6.4 mm wide ledge. Retain at least 0.6 mm of overlap when the stop engages. Recess the hook behind a release slot for a thin plastic pick. Support each printed shoulder at both ends. Use the sloped sides, two centre springs and tapered locating keys to keep the seam seated and limit play. Check that an upward lift encounters a hard stop, that pushing the hook inward clears the stop and that the moving tips clear the board and cooler.
 - Print both fingertip buttons into the right side of the tray. Hide each spring behind the wall. Place power below reset when mounted. Recess power 0.50 mm and reset 0.76 mm. Keep the surrounding side flat, with no external guard or tool required.
 - Centre the 5.4 × 6.6 mm keys over the switch faces at (25.795, −35.76, 19.49) and (33.740, −35.76, 19.49) in the standard assembly. Allow 0.40 mm free movement before contact, 0.60 mm clearance behind the outer wall and independent travel stops. Aim to prevent a normal grip from pressing either switch.
 - Make a separate DFR1250 expansion tray, 15 mm deeper, retaining the same lid and insert. Include two 13.4 mm and two 15 mm spacer sleeves. Flag the need to verify the populated SSD and cable clearances.
