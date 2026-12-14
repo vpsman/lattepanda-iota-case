@@ -27,6 +27,7 @@ Open the [3MF](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) **as a project** in Bambu 
 
 - **New standard build** — print plates 1 and 2.
 - **Already have the Vane 08 insert** — print plate 1 only. The compatible insert has four corner screw holes and an arrow.
+- **Lid only** — On plate 1, disable the standard tray and DC saddle in Bambu Studio. Leave the lid grille down in its saved position, then slice and print plate 1.
 - **DFR1250 build** — print plate 3, the lid from plate 1 and the insert from plate 2 if needed. In Bambu Studio, disable the standard tray and DC saddle on plate 1 before slicing. Plate 3 replaces that tray.
 
 ## Print setup
@@ -104,7 +105,7 @@ The [FIT0903 photo](https://dfimg.dfrobot.com/enshop/FIT0903/FIT0903_Main_01.jpg
 Try this first with an empty tray, then repeat with the board installed. Keep power disconnected and support the tray on a bench.
 
 1. Check that all four hooks flex independently before assembly. Remove any stringing. Stop if a hook is fused to its neighbour. Align the exhaust, both end keys and all eight side guides. Lower the lid squarely. Press the rim above each opposing pair of locks and the two centre springs. Confirm a hook is visible through every release slot. Keep pressure off the face and grille.
-2. Check that the seam is closed all the way around. Press opposite corners in turn and check for rocking or sliding. Grip both long walls near the seam at each pair of hooks and at the centre. Check that squeezing does not lift the lid or release a corner. Hold the tray down and gently lift the rim beside the USB-end hook pair, then the Ethernet-end pair. Keep clear of the release notches. Neither pair should let go.
+2. Check that the seam is closed all the way around. Press opposite corners in turn and check for rocking or sliding. Grip both long walls near the seam at each pair of hooks and at the centre. Check that squeezing does not lift the lid or release a corner. Hold the tray down and gently lift the rim beside the USB-end hook pair, then the Ethernet-end pair. Keep clear of the release slots. Neither pair should let go.
 3. To open the lid, remove the case from the grid and unplug cables. Start at the USB end. Push a thin, blunt plastic pick straight into a short horizontal slot just below the seam. Press only until the hook clears, then gently lift that corner. Stop if a hook binds or shows white stress marks. A thin plastic shim at the seam can keep it from catching again.
 4. Release the opposite USB-end hook, then the two nearer Ethernet. Lift the lid evenly past the centre springs. If it resists, recheck the four slots. Prying at a seam notch alone can damage a locked hook.
 
