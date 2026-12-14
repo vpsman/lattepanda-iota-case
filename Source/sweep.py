@@ -211,6 +211,9 @@ BEARING_Z = 22.40
 LEDGE_Z = 22.60
 LOCK_W = 11.20
 LEAF_GAP = 0.40
+# Recess the four spring roots three layers into the 1.8 mm perimeter
+# to recover flex length while keeping six layers of roof above them.
+ROOT_Z = TOP - 1.2
 FLAT_W = 8.40
 STOP_W = 7.60
 BIAS = 0.16
@@ -230,8 +233,8 @@ def lock_tab(x, side, deflection=0):
         LOCK_W,
         side,
         [
-            (34.95, TOP - 1.48),
-            (35.62, TOP - 2.50),
+            (34.95, ROOT_Z + 0.32),
+            (35.62, ROOT_Z - 0.70),
             (36.08 - d, shoulder),
             (36.18 - d, 22.30),
             (36.60 - d, 21.40),
@@ -241,9 +244,9 @@ def lock_tab(x, side, deflection=0):
             (TOE - d, BEARING_Z),
             (neck - d, BEARING_Z),
             (neck - d, shoulder),
-            (neck, TOP - 2.50),
-            (37.70, TOP - 1.65),
-            (37.70, TOP - 1.48),
+            (neck, ROOT_Z - 0.70),
+            (37.70, ROOT_Z + 0.15),
+            (37.70, ROOT_Z + 0.32),
         ],
     )
     w = (LOCK_W - FLAT_W) / 2
@@ -777,7 +780,7 @@ def lid():
     for x in LOCKS:
         for side in (-1, 1):
             pockets.append(
-                box(x, side * 36.40, LOCK_W + 2 * LEAF_GAP, 3.0, SEAM - 1, TOP - SEAM - 0.8)
+                box(x, side * 36.40, LOCK_W + 2 * LEAF_GAP, 3.0, SEAM - 1, ROOT_Z - SEAM + 1)
             )
     t = cut(join(t, backs), pockets)
     locks = [lock_tab(x, s) for x in LOCKS for s in (-1, 1)]

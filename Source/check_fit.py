@@ -69,10 +69,18 @@ def check_free_leaves(lid):
     # Inspect the exported solid. A regenerated tab alone cannot reveal
     # a fuse to either guide, or to the skin, anywhere along the free span.
     for x, side in product(s.LOCKS, (-1, 1)):
-        section = s.box(x, 37 * side, s.LOCK_W + 4, 6, s.SEAM + 0.01, s.TOP - 2.5 - s.SEAM - 0.01)
+        section = s.box(
+            x, 37 * side, s.LOCK_W + 4, 6, s.SEAM + 0.01, s.ROOT_Z - 0.70 - s.SEAM - 0.01
+        )
         pieces = lid.intersect(section).Solids()
         assert len(pieces) == 2, (x, side, "hook joined to housing")
         assert pieces[0].distance(pieces[1]) > 0.39, (x, side, "hook gap too narrow")
+        # The slot beside the spring must continue to 1.2 mm below the face.
+        for edge in (x - 5.80, x + 5.80):
+            slot = s.box(edge, 36.70 * side, 0.30, 1.5, s.SEAM, s.TOP - 1.20 - s.SEAM)
+            assert lid.intersect(slot).Volume() < 1e-5
+            roof = s.box(edge, 36.70 * side, 0.30, 1.5, s.TOP - 1.20, 1.20)
+            assert roof.cut(lid).Volume() < 1e-5
     print("All four printed hook leaves are independent of the guide blocks and skin.")
 
 
@@ -263,14 +271,20 @@ def check_entry(tray, expansion=False):
         (2, 0.07, 0),
         (0, 0, 0),
     ]
+    # Let the jack ride slightly below centre during entry. Blend the
+    # offset back to zero as the PCB comes to rest on the corner posts.
+    post = s.cyl(40.5, 31.5, 3.25, 2.4, 18)
     for angle, dx, dz in poses:
+        dz -= min(0.125, angle * 0.018)
 
         def move(part, angle=angle, dx=dx, dz=dz):
             return part.rotate((46, 0, 18.35), (46, 1, 18.35), angle).translate((dx, 0, dz))
 
         # The crown of the circular jack opening is the tightest part of
         # the tilt for the barrel. Track it separately from the board edge.
-        assert wall.distance(move(barrel)) > 0.14, (angle, dx)
+        assert wall.distance(move(barrel)) > 0.26, (angle, dx)
+        if angle:
+            assert post.distance(move(pcb)) > 0.03, (angle, dx)
         for gauge in (pcb, cooler):
             assert wall.distance(move(gauge)) > 0.08, (angle, dx)
         assert opposite.distance(move(stack)) > 0.08, (angle, dx)

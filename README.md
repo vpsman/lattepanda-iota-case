@@ -19,7 +19,7 @@ Open the [3MF](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) **as a project** in Bambu 
 
 | Plate | Parts | Estimated time | PETG |
 | --- | --- | ---: | ---: |
-| 1 | Standard tray, DC saddle and Sweep lid | 3 h 47 min | 29.38 g |
+| 1 | Standard tray, DC saddle and Sweep lid | 3 h 47 min | 29.35 g |
 | 2 | Removable standard openGrid insert | 2 h 18 min | 20.15 g |
 | 3 | Optional DFR1250 tray and four spacers | 3 h 01 min | 21.42 g |
 
@@ -47,7 +47,7 @@ The saved project targets a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bamb
 
 Four hooks snap under 7.6 mm wide flat ledges. After 0.20 mm of lift the hooks have **0.82 mm of nominal overlap**, up from 0.64 mm in R3.1 and R4. The sloped sides and two centre springs draw the lid down. Each hook can be released with a thin plastic pick through its own slot. See the [cutaway on page 3](Build_guide.pdf#page=3).
 
-Eight short tongues on the tray engage 3.2 mm into pockets in the lid. Two tongues flank each hook, so squeezing either long wall loads both halves together. Each guide has 0.18 mm lateral clearance per face. Separate 0.40 mm slots on either side of each hook let its spring flex independently of the guide blocks. The thicker band above the vents and the guide supports reduce flex locally while leaving room for the switch pads and the four-hole insert. Port positions, seam height and footprint are unchanged from R4.
+Eight short tongues on the tray engage 3.2 mm into pockets in the lid. Two tongues flank each hook, so squeezing either long wall loads both halves together. Each guide has 0.18 mm lateral clearance per face. Separate 0.40 mm slots on either side of each hook let its spring flex independently of the guide blocks. Recesses at the four hook roots recover 0.60 mm of flex length and leave 1.20 mm of roof. The distance from the end of the root taper to the bearing face is 10.1 mm, down from 10.5 mm on R4.1. The hooks and centre springs may still feel stiffer on this lower lid. The thicker band above the vents and the guide supports reduce flex locally while leaving room for the switch pads and the four-hole insert. Port positions, seam height and footprint are unchanged from R4.
 
 ## Insert, intake and cables
 
@@ -74,10 +74,10 @@ For the **standard R4.2 tray**, use the printed saddle and one **2.5 mm nylon ca
   <img src="Views/Saddle.png" width="50%" alt="A tie through the printed saddle holds the flat cable with the head towards microSD">
 </p>
 
-1. With power disconnected, seat the insert. Thread the tie through the saddle from the microSD side, leaving the loop open. Slide the small foot tab into the slot at floor level. Fit the USB-C corner standoff through the ring onto the insert and start its screw from below. The ring goes **around** the post. Keep the original screw and standoff lengths.
+1. With power disconnected, seat the insert. Thread the tie through the saddle from the microSD side, leaving the loop open. Slide the small foot tab into the slot at floor level. Fit the USB-C corner standoff through the ring onto the insert and start its screw from below. The ring goes **around** the post. Keep the original screw and standoff lengths. Fit the remaining three standoffs.
 2. Feed the assembled JST plug from outside through the empty USB-C window, wide edge parallel to the board. Lay the sleeved pair flat on the saddle. Allow enough slack to connect, tilt and later lift the board. Check the actual bend before tightening the tie.
 3. Seat the tie head low on the microSD side. Snug the tie by hand over the sleeve and trim the tail flush. Avoid marking or flattening the insulation. With the board disconnected, pull gently on the outside lead. If the sleeve or wires slip, or the saddle lifts, stop and correct the fit.
-4. Fit the remaining three standoffs and connect the fan. Connect the lead and tilt the board in jack first. Check for clearance at the socket, the post and the tie head. The board should rest flat. For removal disconnect power, lift the board and unplug the lead. Remove the tie before withdrawing the cable.
+4. Connect the fan and DC lead, then tilt the board in jack first. Check for clearance at the socket, the post and the tie head. The board should rest flat. For removal disconnect power, lift the board and unplug the lead. Remove the tie before withdrawing the cable.
 
 **Fit limits.** The 11.30 × 5.92 mm window clears a 10.2 × 5.0 mm rectangular gauge. The 5.4 mm wide flat-bottomed extension was checked with a rounded 4.8 × 2.8 mm sleeve. The 7 mm ring was checked with a standoff measuring 6.5 mm across its widest points. Use a mini tie up to 1.1 mm thick with a head within 5 × 5 × 5.8 mm. Verify the physical fit before use. Pull resistance, cable flexibility and printed tolerances remain untested. The separate DFR1250 tray retains the R4.1 round seat and needs independent cable restraint.
 
@@ -89,7 +89,7 @@ The [FIT0903 photo](https://dfimg.dfrobot.com/enshop/FIT0903/FIT0903_Main_01.jpg
 2. Choose the hardware for your tray before installing the 18 mm standoffs.
    - **Standard tray** — For internal DC power, [fit the saddle before the corner post](#dc-cable-exit). Start four M3 × 6 mm 90° countersunk screws from underneath into the standoffs on the insert ears.
    - **DFR1250 tray** — Remove the spacer brims. Place two 13.4 mm spacers under the 1.6 mm expansion board on the HDMI and USB-C side and two 15 mm spacers opposite. Use M3 × 20 mm screws through the stack and verify thread engagement in the standoffs. Check the ribbon and populated SSD separately. This tray needs its own cable restraint.
-3. With all four posts in place, connect the fan and any internal DC lead. Point the fins towards Ethernet. Raise the USB end about 16°, slide the jack into its hole and gently lower the USB end while guiding the board towards Ethernet. If the jack catches, withdraw the board and check the upper edge of the 5.9 mm opening for sag. Lightly remove any stray plastic with the electronics out. Never force the tilt. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
+3. With all four posts in place, connect the fan and any internal DC lead. Point the fins towards Ethernet. Raise the USB end about 16°, guide the jack just below the centre of its hole and gently lower the USB end while guiding the board towards Ethernet. If the jack catches, withdraw the board and check the upper edge of the 5.9 mm opening for sag. Lightly remove any stray plastic with the electronics out. Never force the tilt. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
 4. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
 5. Align the exhaust with Ethernet. [Check the lid fit](#check-the-lid-fit), repeat the button check and verify fan clearance. To mount, engage the two upper hooks first, then the lower springs. Support the tray when releasing the lower springs.
 
@@ -101,10 +101,10 @@ Try this first with an empty tray, then repeat with the board installed. Keep po
 
 1. Check that all four hooks flex independently before assembly. Remove any stringing. Stop if a hook is fused to its neighbour. Align the exhaust, both end keys and all eight side guides. Lower the lid squarely. Press the rim above each opposing pair of locks and the two centre springs. Confirm a hook is visible through every release slot. Keep pressure off the face and grille.
 2. Check that the seam is closed all the way around. Press opposite corners in turn and check for rocking or sliding. Grip both long walls near the seam at each pair of hooks and at the centre. Check that squeezing does not lift the lid or release a corner. A light lift at an edge away from the release notches should leave the lid seated.
-3. To open the lid, remove the case from the grid and unplug cables. Start at the USB end. Push a thin, blunt plastic pick straight into a short horizontal slot just below the seam. Press the hook inward about 1.2 mm and gently lift that corner. A thin plastic shim at the seam can keep it from catching again.
+3. To open the lid, remove the case from the grid and unplug cables. Start at the USB end. Push a thin, blunt plastic pick straight into a short horizontal slot just below the seam. The shorter lid can make the hooks feel stiffer. Press only until the hook clears, then gently lift that corner. Stop if a hook binds or shows white stress marks. A thin plastic shim at the seam can keep it from catching again.
 4. Release the opposite USB-end hook, then the two nearer Ethernet. Lift the lid evenly past the centre springs. If it resists, recheck the four slots. Prying at a seam notch alone can damage a locked hook.
 
-If a corner springs back, the plastic whitens or a catch binds, stop and check for print debris and alignment. Please report the result in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2) with the tray version and affected edge.
+Check that each hook releases with light pressure and springs back when you remove the pick. Stop immediately if a hook binds, cracks, turns white at the root or fails to return. If the first cycle goes smoothly, inspect all four roots again after 5–10 opening and closing cycles. Please report the result in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2) with the tray version and affected edge.
 
 ## Rebuild the design
 
