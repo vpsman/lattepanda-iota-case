@@ -4,7 +4,9 @@ Run sweep.py first. This preserves per-object settings, including the four sleev
 brims, and never writes into the original project. It does not generate G-code.
 """
 
+import argparse
 import io
+import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -74,18 +76,89 @@ def draw_part(image, mesh):
         draw.polygon(list(map(tuple, xy[i])), fill=tuple(int(v * light) for v in (182, 218, 221)))
 
 
+def keep_lid(data, model, settings):
+    """Keep just the Sweep lid for owners of the original tray and insert."""
+    obj = next(
+        obj
+        for obj in settings.findall("object")
+        if meta(obj.find("part"), "source_file").get("value") == "02_Sweep.stl"
+    )
+    uid = obj.get("id")
+    part_id = obj.find("part").get("id")
+    plate, *others = settings.findall("plate")
+    for other in others:
+        settings.remove(other)
+        i = meta(other, "plater_id").get("value")
+        for suffix in ("", "_small"):
+            del data[f"Metadata/plate_{i}{suffix}.png"]
+    for instance in plate.findall("model_instance"):
+        if meta(instance, "object_id").get("value") != uid:
+            plate.remove(instance)
+    meta(plate, "plater_name").set("value", "Sweep R2 lid only")
+    cuts = ET.fromstring(data["Metadata/cut_information.xml"])
+    for parent, key, keep in (
+        (model.find("{*}resources"), "id", uid),
+        (model.find("{*}build"), "objectid", uid),
+        (settings, "id", uid),
+        (cuts, "id", part_id),
+    ):
+        for node in list(parent):
+            if node.get(key) not in (None, keep):
+                parent.remove(node)
+    data["Metadata/cut_information.xml"] = xml(cuts)
+    model.find(".//{*}item").set("transform", "1 0 0 0 1 0 0 0 1 90 90 0")
+    path = model.find(".//{*}component").get(f"{{{PROD}}}path")
+    relfile = "3D/_rels/3dmodel.model.rels"
+    rels = ET.fromstring(data[relfile])
+    for rel in list(rels):
+        if rel.get("Target") != path:
+            del data[rel.get("Target").lstrip("/")]
+            rels.remove(rel)
+    # Bambu Studio expects unprefixed relationship elements.
+    ET.register_namespace("", "http://schemas.openxmlformats.org/package/2006/relationships")
+    data[relfile] = xml(rels)
+    ET.register_namespace("", CORE)
+    sequence = json.loads(data["Metadata/filament_sequence.json"])
+    data["Metadata/filament_sequence.json"] = json.dumps({"plate_1": sequence["plate_1"]})
+    config = json.loads(data["Metadata/project_settings.config"])
+    for field in ("wipe_tower_x", "wipe_tower_y"):
+        config[field] = config[field][:1]
+    data["Metadata/project_settings.config"] = json.dumps(config, indent=4)
+    for name in ("Description", "ProfileDescription"):
+        model.find(
+            f"{{*}}metadata[@name='{name}']"
+        ).text = "Replacement Sweep R2 lid for Vane 10. Print grille down with the saved settings."
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lid-only", action="store_true", help="Package only the replacement lid")
+    args = parser.parse_args()
     with ZipFile(TEMPLATE) as template:
         data = {name: template.read(name) for name in template.namelist()}
     model = ET.fromstring(data["3D/3dmodel.model"])
     settings = ET.fromstring(data["Metadata/model_settings.config"])
-    for i, (plate, origin) in enumerate(zip(settings.findall("plate"), ORIGINS, strict=True), 1):
+    model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-14"
+    title = "LattePanda IOTA · Vane 10 Sweep R2"
+    filename_out = TEMPLATE.name
+    origins = ORIGINS
+    if args.lid_only:
+        keep_lid(data, model, settings)
+        title += " lid only"
+        filename_out = "IOTA_Sweep_R2_Lid_only.3mf"
+        origins = ORIGINS[:1]
+    model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
+    for i, (plate, origin) in enumerate(zip(settings.findall("plate"), origins, strict=True), 1):
         image = Image.new("RGB", (1440, 1440), "#142c39")
         boxes = []
         for instance in plate.findall("model_instance"):
             uid = meta(instance, "object_id").get("value")
             obj = settings.find(f"object[@id='{uid}']")
             filename = meta(obj.find("part"), "source_file").get("value")
+            if filename in {"01_Tray.stl", "02_Sweep.stl", "Tray_M2.stl"}:
+                for node in (obj, obj.find("part")):
+                    name = meta(node, "name")
+                    name.set("value", name.get("value").removesuffix(" R2") + " R2")
             mesh = trimesh.load(BUILD / "Print" / filename)
             if not mesh.is_volume or mesh.body_count != 1 or abs(mesh.bounds[0, 2]) > 0.0001:
                 raise ValueError(f"Check geometry and print orientation for {filename}")
@@ -111,7 +184,7 @@ def main():
             data[f"Metadata/plate_{i}{suffix}.png"] = buf.getvalue()
     data["3D/3dmodel.model"] = xml(model)
     data["Metadata/model_settings.config"] = xml(settings)
-    path = BUILD / TEMPLATE.name
+    path = BUILD / filename_out
     with ZipFile(path, "w", ZIP_DEFLATED, compresslevel=7) as output:
         for name, body in data.items():
             output.writestr(name, body)
