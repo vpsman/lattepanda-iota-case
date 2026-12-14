@@ -1,4 +1,4 @@
-# Vane 10 Sweep R3
+# Vane 10 Sweep R3.1
 
 A thin, single-colour case for the **LattePanda IOTA and FIT1027 active cooler**. The cooler exhaust opens directly upward. Two recessed fingertip buttons sit in the sidewall, and a removable insert mounts the case on standard 6.8 mm openGrid.
 
@@ -11,7 +11,7 @@ A thin, single-colour case for the **LattePanda IOTA and FIT1027 active cooler**
 
 The standard case measures **94 × 79 × 35.4 mm** above the grid. The images are CAD renders with the electronics omitted. The project has passed digital geometry and slicing checks.
 
-> **Print the matching R3 lid and tray on plate 1.** Keep your four-hole openGrid insert. Earlier lids and trays have different catches. Try the locks on the empty case before fitting the board. Physical retention remains to be verified in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
+> **Print the R3.1 lid and R3 tray on plate 1.** If you already have an R3 tray, disable it before slicing. Keep your four-hole openGrid insert. Trays from before R3 use different catches. Try the locks on the empty case before fitting the board. Physical retention remains to be verified in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
 
 ## Choose the plates
 
@@ -19,7 +19,7 @@ Open the [3MF](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) **as a project** in Bambu 
 
 | Plate | Parts | Estimated time | PETG |
 | --- | --- | ---: | ---: |
-| 1 | Standard tray with integrated buttons and Sweep lid | 3 h 37 min | 28.47 g |
+| 1 | Standard tray with integrated buttons and Sweep lid | 3 h 40 min | 28.88 g |
 | 2 | Removable standard openGrid insert | 2 h 18 min | 20.15 g |
 | 3 | Optional DFR1250 tray and four spacers | 3 h 12 min | 22.61 g |
 
@@ -50,7 +50,7 @@ Four hooks snap under flat ledges in the tray. A straight lift brings the faces 
 ## Insert, intake and cables
 
 - **Insert** — The tray has deeper lips on its two catches. The four-hole Vane 08 insert and the current insert have identical geometry. Nominal spring deflection rises from 0.14 to 0.34 mm. The four screws still clamp the corners after assembly.
-- **Intake** — The 42 mm grille follows the 41.03 mm opening in [LattePanda’s FIT1027 model](https://github.com/LattePandaTeam/LattePanda-3D-Models/blob/master/LattePanda%20IOTA/FIT1027%20Active%20Cooler.stp). Twelve swept ribs leave the intake open around the motor. The upward exhaust remains 59.6 × 9.2 mm.
+- **Intake** — The 42 mm grille follows the 41.03 mm opening in [LattePanda’s FIT1027 model](https://github.com/LattePandaTeam/LattePanda-3D-Models/blob/master/LattePanda%20IOTA/FIT1027%20Active%20Cooler.stp). The solid centre measures 27 mm across to match the 26.97 mm motor face. Twelve shorter swept ribs leave 83.6% of the ring between the motor and the intake lip open in projection. Actual cooling depends on the installed fan and case. The upward exhaust remains 59.6 × 9.2 mm.
 - **Ports** — The openings narrow towards the sockets. The lid closes the space above USB-A and HDMI. The two dividers are each 1.74 mm wide at the outside face. The thinner divider grew towards USB, preserving the HDMI side.
 
 <img src="Views/Ports.png" width="65%" alt="Cable openings with the lid fitted. HDMI is on the left, single USB-A in the middle and stacked USB-A on the right.">

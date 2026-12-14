@@ -116,8 +116,27 @@ def check_ports(tray, lid):
             assert min(tray.distance(shoulder), lid.distance(shoulder)) > 0.24, name
 
 
+def check_grille(lid):
+    """Check the exported grille against the FIT1027 face and intake lip."""
+    # A slice below the blind hub markings must be solid across the motor.
+    z = s.TOP - 0.90
+    hub = s.cyl(s.FX, 0, 26.974 / 2, z, 0.2)
+    assert hub.cut(lid).Volume() < 1e-5
+    # Project the entire grille thickness onto the annulus. The twelve
+    # apertures should remain open all the way through the lid.
+    annulus = s.cyl(s.FX, 0, 41.027 / 2, s.TOP - 1.4, 1.4).cut(
+        s.cyl(s.FX, 0, 26.974 / 2, s.TOP - 2.0, 3.0)
+    )
+    openings = annulus.cut(lid)
+    assert len(openings.Solids()) == 12
+    fraction = openings.Volume() / annulus.Volume()
+    assert fraction > 0.81
+    print(f"FIT1027 motor face covered. Open intake annulus {fraction:.1%}.")
+
+
 def main():
     lid = load("02_Sweep")
+    check_grille(lid)
     insert = load("03_Grid")
     for name, rise in (("01_Tray", 0), ("Tray_M2", 15)):
         print(name)

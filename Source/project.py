@@ -94,7 +94,7 @@ def keep_lid(data, model, settings):
     for instance in plate.findall("model_instance"):
         if meta(instance, "object_id").get("value") != uid:
             plate.remove(instance)
-    meta(plate, "plater_name").set("value", "Sweep R3 lid only")
+    meta(plate, "plater_name").set("value", "Sweep R3.1 lid only")
     cuts = ET.fromstring(data["Metadata/cut_information.xml"])
     for parent, key, keep in (
         (model.find("{*}resources"), "id", uid),
@@ -127,7 +127,7 @@ def keep_lid(data, model, settings):
     for name in ("Description", "ProfileDescription"):
         model.find(
             f"{{*}}metadata[@name='{name}']"
-        ).text = "Spare lid for a matching R3 tray only. Print grille down."
+        ).text = "27 mm hub. Spare lid for a matching R3 tray only. Print grille down."
 
 
 def main():
@@ -141,7 +141,7 @@ def main():
     model = ET.fromstring(data["3D/3dmodel.model"])
     settings = ET.fromstring(data["Metadata/model_settings.config"])
     model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-14"
-    title = "LattePanda IOTA · Vane 10 Sweep R3"
+    title = "LattePanda IOTA · Vane 10 Sweep R3.1"
     filename_out = TEMPLATE.name
     origins = ORIGINS
     if not args.lid_only:
@@ -149,11 +149,11 @@ def main():
         warning = "R3 requires a matching tray and lid. "
         if not description.text.startswith(warning):
             description.text = warning + description.text
-        meta(settings.find("plate"), "plater_name").set("value", "R3 - Matched tray and lid")
+        meta(settings.find("plate"), "plater_name").set("value", "R3 tray and R3.1 lid - 27 mm hub")
     if args.lid_only:
         keep_lid(data, model, settings)
         title += " lid only"
-        filename_out = "IOTA_Sweep_R3_Lid_only.3mf"
+        filename_out = "IOTA_Sweep_R3_1_Lid_only.3mf"
         origins = ORIGINS[:1]
     model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
     for i, (plate, origin) in enumerate(zip(settings.findall("plate"), origins, strict=True), 1):
@@ -163,12 +163,9 @@ def main():
             uid = meta(instance, "object_id").get("value")
             obj = settings.find(f"object[@id='{uid}']")
             filename = meta(obj.find("part"), "source_file").get("value")
-            if filename in {"01_Tray.stl", "02_Sweep.stl", "Tray_M2.stl"}:
+            if filename == "02_Sweep.stl":
                 for node in (obj, obj.find("part")):
-                    name = meta(node, "name")
-                    name.set(
-                        "value", name.get("value").removesuffix(" R2").removesuffix(" R3") + " R3"
-                    )
+                    meta(node, "name").set("value", "Sweep R3.1 lid - 27 mm hub")
             mesh = trimesh.load(BUILD / "Print" / filename)
             if not mesh.is_volume or mesh.body_count != 1 or abs(mesh.bounds[0, 2]) > 0.0001:
                 raise ValueError(f"Check geometry and print orientation for {filename}")

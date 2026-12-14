@@ -1,4 +1,4 @@
-# Design prompt for Vane 10 Sweep R3
+# Design prompt for Vane 10 Sweep R3.1
 
 This is a consolidated prompt for the final design, reconstructed from the decisions made during prototyping. The supplied CAD files define the exact geometry.
 
@@ -9,7 +9,7 @@ Design a slim, single-colour, 3D-printable case for a LattePanda IOTA with the F
 ## Fit and airflow
 
 - Use the [official IOTA board and cooler models](https://github.com/LattePandaTeam/LattePanda-3D-Models/tree/master/LattePanda%20IOTA) to locate the ports, mounting holes, switches, fan and fins. Model in millimetres with the Ethernet edge at +X, uppermost when mounted.
-- Aim for a 94 × 79 × 35.4 mm case above the grid. Leave a single 59.6 × 9.2 mm exhaust slot over the cooler fins. Integrate a flush, open 42 mm grille over the 41.03 mm intake, centred at (−10.8, 0) with 12 swept spokes, a solid centre and three recessed diagonal marks. Omit dust mesh.
+- Aim for a 94 × 79 × 35.4 mm case above the grid. Leave a single 59.6 × 9.2 mm exhaust slot over the cooler fins. Integrate a flush, open 42 mm grille over the 41.03 mm intake, centred at (−10.8, 0) with 12 short swept spokes, a 27 mm solid centre over the 26.97 mm motor face and three recessed diagonal marks. Keep at least 81% of the intake ring open in projection. Keep the R3 tray and lid locks unchanged. Omit dust mesh.
 - Use 0.86 mm broad side panels, a 0.8 mm lid face with 1 mm stock behind the markings and a 1.4 mm grille. Retain thicker sections around the corners, clips, seams, button mechanisms and port openings. Recess the IOTA lettering and button symbols so the design works with one spool.
 - Taper the port openings towards the sockets. Leave room for chunky cable housings. Make both dividers 1.74 mm wide at the mouth by adding material on the single USB-A side of the HDMI divider. Close the excess space above the USB and HDMI plugs with sloped returns on the lid. Keep the board insertable from above.
 

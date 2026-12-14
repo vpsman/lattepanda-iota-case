@@ -1,4 +1,4 @@
-"""VANE 10 · Sweep R3 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
+"""VANE 10 · Sweep R3.1 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
 Run python Source/sweep.py from the repository root. Dimensions in millimetres.
 STEP uses assembly coordinates, STL uses print coordinates.
 """
@@ -19,9 +19,11 @@ X = 0
 W, D = 94.0, 79.0
 R = 4.6
 FX = -10.8
-# The FIT1027 intake lip measures 41.03 mm across in the official STEP.
+# The FIT1027 STEP gives a 41.03 mm lip and a 26.974 mm motor face.
+# Use a shallower sweep across the shorter span to keep two nozzle paths.
 GRILLE_R = 21.0
-HUB_R = 8.45
+HUB_R = 13.50
+SWEEP_ANGLE = 0.26
 MID_R = (HUB_R + GRILLE_R) / 2
 SPOKES = 12
 FLOOR = 2.4
@@ -628,13 +630,13 @@ def sweep():
             return (FX + r * m.cos(t), r * m.sin(t))
 
         def side(r, edge, angle=a):
-            offset = {HUB_R: 0.90, MID_R: 0.68, GRILLE_R: 1.20}[r] / r
-            curve = {HUB_R: 0, MID_R: 0.21, GRILLE_R: 0.48}[r]
+            offset = {HUB_R: 0.78, MID_R: 0.62, GRILLE_R: 1.00}[r] / r
+            curve = {HUB_R: 0, MID_R: 0.11, GRILLE_R: SWEEP_ANGLE}[r]
             return pt(r, angle + curve + (2 * m.pi / n - offset if edge else offset))
 
         w = c.Workplane("XY", origin=(0, 0, TOP - 3)).moveTo(*side(HUB_R, 0))
         w = w.threePointArc(side(MID_R, 0), side(GRILLE_R, 0)).threePointArc(
-            pt(GRILLE_R, a + 0.48 + m.pi / n), side(GRILLE_R, 1)
+            pt(GRILLE_R, a + SWEEP_ANGLE + m.pi / n), side(GRILLE_R, 1)
         )
         w = w.threePointArc(side(MID_R, 1), side(HUB_R, 1)).threePointArc(
             pt(HUB_R, a + m.pi / n), side(HUB_R, 0)
