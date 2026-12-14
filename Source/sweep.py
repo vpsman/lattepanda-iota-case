@@ -234,9 +234,11 @@ def lock_tab(x, side, deflection=0):
         side,
         [
             (34.95, ROOT_Z + 0.32),
-            (35.62, ROOT_Z - 0.70),
-            (36.08 - d, shoulder),
-            (36.18 - d, 22.30),
+            # Taper the inner face from 1.66 to 1.20 mm thick.
+            # Keep the outer face, bearing ledge and toe positions fixed.
+            (35.79, ROOT_Z - 0.70),
+            (36.25 - d, shoulder),
+            (36.25 - d, 22.30),
             (36.60 - d, 21.40),
             (36.60 - d, 20.40),
             (37.36 - d, 20.40),

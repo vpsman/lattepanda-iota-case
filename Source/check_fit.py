@@ -274,6 +274,11 @@ def check_entry(tray, expansion=False):
     # Let the jack ride slightly below centre during entry. Blend the
     # offset back to zero as the PCB comes to rest on the corner posts.
     post = s.cyl(40.5, 31.5, 3.25, 2.4, 18)
+    # The stock 0.20 mm slice bridges the 21.30 mm crown with the
+    # 21.20–21.40 mm layer. The expansion tray adds 75 whole layers.
+    # Test the flat underside of that layer as well as the round bore.
+    crown = s.box((s.REAR + s.FRONT) / 2, s.JACK_Y, s.FRONT - s.REAR, 2 * s.JACK_R, 21.20, 0.20)
+    clearance = []
     for angle, dx, dz in poses:
         dz -= min(0.125, angle * 0.018)
 
@@ -282,14 +287,19 @@ def check_entry(tray, expansion=False):
 
         # The crown of the circular jack opening is the tightest part of
         # the tilt for the barrel. Track it separately from the board edge.
-        assert wall.distance(move(barrel)) > 0.26, (angle, dx)
+        jack = move(barrel)
+        nominal = wall.distance(jack)
+        assert nominal > 0.26, (angle, dx)
+        gap = min(nominal, crown.distance(jack))
+        assert gap > 0.16, (angle, dx, gap)
+        clearance.append(gap)
         if angle:
             assert post.distance(move(pcb)) > 0.03, (angle, dx)
         for gauge in (pcb, cooler):
             assert wall.distance(move(gauge)) > 0.08, (angle, dx)
         assert opposite.distance(move(stack)) > 0.08, (angle, dx)
         assert sleeve.distance(move(usb_c)) > 1.3, (angle, dx)
-    print("Sampled jack-first insertion clears both end walls.")
+    print(f"Sampled jack entry clears both ends. Flat crown margin {min(clearance):.3f} mm before sag.")
 
 
 def check_drop(tray, insert):
