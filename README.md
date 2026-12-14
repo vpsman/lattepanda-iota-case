@@ -1,4 +1,4 @@
-# Vane 10 Sweep R4.1
+# Vane 10 Sweep R4.2
 
 A thin, single-colour case for the **LattePanda IOTA and FIT1027 active cooler**. The cooler exhaust opens directly upward. Two recessed fingertip buttons sit in the sidewall, and a removable insert mounts the case on standard 6.8 mm openGrid.
 
@@ -11,7 +11,7 @@ A thin, single-colour case for the **LattePanda IOTA and FIT1027 active cooler**
 
 The standard case measures **91.2 × 79 × 35.4 mm** above the grid. The end views include the reference connectors and cooler. The other CAD views show the printed parts. The project has passed digital geometry and slicing checks.
 
-> **Print both R4.1 parts on plate 1.** Keep your four-hole openGrid insert. R4 and earlier lids do not have the matching guide pockets. Try the locks on the empty case before fitting the board. Physical retention remains to be verified in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
+> **Print plate 1 for the standard case. The R4.2 tray takes the R4.1 lid. If you already have that lid, disable it in the slicer.** Keep your four-hole openGrid insert. R4 and earlier lids do not have the matching guide pockets. Try the locks on the empty case before fitting the board. Physical retention remains to be verified in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
 
 ## Choose the plates
 
@@ -19,13 +19,13 @@ Open the [3MF](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) **as a project** in Bambu 
 
 | Plate | Parts | Estimated time | PETG |
 | --- | --- | ---: | ---: |
-| 1 | Standard tray with integrated buttons and Sweep lid | 3 h 47 min | 29.44 g |
+| 1 | Standard tray, DC saddle and Sweep lid | 3 h 52 min | 30.11 g |
 | 2 | Removable standard openGrid insert | 2 h 18 min | 20.15 g |
 | 3 | Optional DFR1250 tray and four spacers | 3 h 01 min | 21.42 g |
 
 - **New standard build** — print plates 1 and 2.
 - **Already have the Vane 08 insert** — print plate 1 only. The compatible insert has four corner screw holes and an arrow.
-- **DFR1250 build** — print plate 3, the lid from plate 1 and the insert from plate 2 if needed. In Bambu Studio, disable the standard tray on plate 1 before slicing. Plate 3 replaces that tray.
+- **DFR1250 build** — print plate 3, the lid from plate 1 and the insert from plate 2 if needed. In Bambu Studio, disable the standard tray and DC saddle on plate 1 before slicing. Plate 3 replaces that tray.
 
 ## Print setup
 
@@ -66,25 +66,26 @@ Eight short tongues on the tray engage 3.2 mm into pockets in the lid. Two tongu
 
 ## DC cable exit
 
-The USB-C window doubles as a way to feed an assembled four-pin JST plug into the tray **before installing the board**. A 6.2 mm wide U-shaped extension below it holds the sleeved cable clear of the socket. [Page 5 of the guide](Build_guide.pdf#page=5) shows the order.
+For the **standard R4.2 tray**, use the printed saddle and one **2.5 mm nylon cable tie** around the heat-shrunk pair. The saddle rests on the insert. Its tab fits the small slot under USB-C and its ring surrounds the corner post. A straight pull bears on the tray wall. Leave slack at the board connector and keep the sleeve clear of the USB-C socket. See [page 5](Build_guide.pdf#page=5).
 
 <p>
-  <img src="Views/Entry.png" width="36%" alt="Orange rectangular connector gauge passing through the empty USB-C window">
-  <img src="Views/Power.png" width="52%" alt="Sleeved DC lead seated below the USB-C socket after assembly">
+  <img src="Views/Key.png" width="46%" alt="Saddle seated at the USB-C corner before installing the standoff">
+  <img src="Views/Saddle.png" width="50%" alt="A tie through the printed saddle holds the flat cable with the head towards microSD">
 </p>
 
-1. Fit the insert and standoffs with power disconnected. Pass the plug from outside through the 11.30 × 5.92 mm USB-C window, wide edge parallel to the PCB. Leave enough slack to connect the board outside the tray.
-2. Slide the sleeve down into the rounded seat towards the insert. Connect the plug to the underside of the board. Leave the wires flexible near the connector. Tilt the board in jack first, taking up slack gently. Stop if the lead binds, the board rocks or the plug pulls sideways.
-3. Check the sleeve is below the socket, clear of the post and free of sharp edges. Add independent strain relief. For removal, lift the board and unplug the lead before sliding the cable back up and withdrawing the housing.
+1. With power disconnected, seat the insert. Thread the tie through the saddle from the microSD side, leaving the loop open. Slide the small foot tab into the slot at floor level. Fit the USB-C corner standoff through the ring onto the insert and start its screw from below. The ring goes **around** the post. Keep the original screw and standoff lengths.
+2. Feed the assembled JST plug from outside through the empty USB-C window, wide edge parallel to the board. Lay the sleeved pair flat on the saddle. Allow enough slack to connect, tilt and later lift the board. Check the actual bend before tightening the tie.
+3. Seat the tie head low on the microSD side. Snug the tie by hand over the sleeve and trim the tail flush. Avoid marking or flattening the insulation. With the board disconnected, pull gently on the outside lead. If the sleeve or wires slip, or the saddle lifts, stop and correct the fit.
+4. Connect the lead and tilt the board in jack first. Check for clearance at the socket, the post and the tie head. The board should rest flat. For removal disconnect power, lift the board and unplug the lead. Remove the tie before withdrawing the cable.
 
-The empty tray clears a 10.2 × 5.0 mm rectangular plug gauge and a 5.4 mm round sleeve in CAD. Measure the finished bundle and the widest parts of your plug including ribs. [JST’s PH drawing](https://www.jst-mfg.com/product/pdf/eng/ePH.pdf#page=3) gives a nominal PHR-4 width of 9.8 mm. The sample gauges do not verify a particular harness, its bend radius or space around add-on boards.
+**Fit limits.** The 11.30 × 5.92 mm window clears a 10.2 × 5.0 mm rectangular gauge. The 5.4 mm wide flat-bottomed extension was checked with a rounded 4.8 × 2.8 mm sleeve. The 7 mm ring was checked with a standoff measuring 6.5 mm across its widest points. Use a mini tie up to 1.1 mm thick with a head within 5 × 5 × 5.8 mm. Verify the physical fit before use. Pull resistance, cable flexibility and printed tolerances remain untested. The separate DFR1250 tray retains the R4.1 round seat and needs independent cable restraint.
 
-The [IOTA power guide](https://docs.lattepanda.com/content/iota_edition/powering/) specifies a four-contact PH2.0 input with two ground and two positive contacts. Verify the pinout and polarity before applying power.
+The [FIT0903 photo](https://dfimg.dfrobot.com/enshop/FIT0903/FIT0903_Main_01.jpg) shows two leads. The [IOTA power guide](https://docs.lattepanda.com/content/iota_edition/powering/) describes parallel contact pairs on the board. Check polarity before applying power.
 
 ## Assemble and mount
 
 1. Disconnect power. Seat the insert from inside the tray with its snaps facing through the floor and its arrow towards Ethernet. Guide both spring tabs inwards if needed. Check that both catches return, the flange sits flat and all four holes line up. Test on the grid with the tray empty before fitting the electronics.
-2. Start the four M3 × 6 mm 90° countersunk screws from underneath into the 18 mm standoffs on the insert ears. For the checked entry path, the standoffs sit in the tray before the board goes in. **For internal DC power, [route the lead now](#dc-cable-exit).** Connect the fan with the fins towards Ethernet. Raise the USB end about 16°, slide the jack into its hole and gently lower the USB end while guiding the board towards Ethernet. Stop if it catches. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
+2. **For internal DC power, [fit the saddle before the corner post](#dc-cable-exit).** Start the four M3 × 6 mm 90° countersunk screws from underneath into the 18 mm standoffs on the insert ears. For the checked entry path, the standoffs sit in the tray before the board goes in. Connect the fan with the fins towards Ethernet. Raise the USB end about 16°, slide the jack into its hole and gently lower the USB end while guiding the board towards Ethernet. Stop if it catches. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
 3. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
 4. Align the exhaust with Ethernet. [Check the lid fit](#check-the-lid-fit), repeat the button check and verify fan clearance. To mount, engage the two upper hooks first, then the lower springs. Support the tray when releasing the lower springs.
 
@@ -116,8 +117,8 @@ python Source/project.py
 python Source/check_fit.py
 ```
 
-- [sweep.py](Source/sweep.py) generates all six unique solids. For a partial rebuild, pass one or more of `Tray`, `Lid`, `Grid` and `Expansion`. The expansion job includes both spacer sizes. STEP uses assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expanded assembly. STL uses print coordinates.
-- [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --lid-only` for a centred spare lid only if you already have an R4.1 tray. Review the plates and slice again after edits.
+- [sweep.py](Source/sweep.py) generates seven unique solids. The standard tray job includes the saddle. For a partial rebuild, pass one or more of `Tray`, `Lid`, `Grid` and `Expansion`. The expansion job includes both spacer sizes. STEP uses assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expanded assembly. STL uses print coordinates.
+- [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --lid-only` for a centred spare lid only if you already have an R4.1 or R4.2 tray. Review the plates and slice again after edits.
 - [Source/snaps](Source/snaps/) contains the two matching 6.8 mm input meshes and their OpenSCAD source. The Python build uses those meshes directly. See [credits and dependencies](CREDITS.md) for source details.
 
 Bambu Studio 02.09.02.65 sliced all three plates and the separate lid build. The CAD checks verify that a straight lift encounters the flat stops and a depressed hook clears them. They also check the guide faces, switch gaps, pick access, the insert’s straight drop, sampled angled board entry, latch engagement, the jack, four head sizes, standoff clearance and straight and flared cable housings. They do not predict print tolerances, grip force, fatigue or cooling performance.

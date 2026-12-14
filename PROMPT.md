@@ -1,4 +1,4 @@
-# Design prompt for Vane 10 Sweep R4.1
+# Design prompt for Vane 10 Sweep R4.2
 
 This is a consolidated prompt for the final design, reconstructed from the decisions made during prototyping. The supplied CAD files define the exact geometry.
 
@@ -13,7 +13,7 @@ Design a slim, single-colour, 3D-printable case for a LattePanda IOTA with the F
 - Use 0.86 mm broad side panels, a 0.8 mm lid face with 1 mm stock behind the markings and a 1.4 mm grille. Retain thicker sections around the corners, clips, seams, button mechanisms and port openings. Recess the IOTA lettering and button symbols so the design works with one spool.
 - Keep the entire Ethernet and USB ends flat through the corners, with 0.9 mm walls and no separate trim. Move both ends in by 1.4 mm from R3. Use a level seam 24.8 mm above the back. Surround each port with tray material. Use a closed 5.9 mm hole in the tray around the projecting 3.5 mm jack, with no tab on the lid. Keep microSD and USB-C separate. Check that the existing insert drops straight in and the board tilts in jack first. Allow clearance inside the rim for the cooler and stacked USB. Tighten the openings around slim cable noses with a small outward flare. Document the limits for bulky plugs.
 
-- Feed a preassembled four-pin PH connector through the empty USB-C opening before board insertion. Extend the centre of that window towards the floor with a 6.2 mm wide round-bottomed, bevelled seat for the DC lead. Check a 10.2 × 5.0 mm plug gauge and a 5.4 mm sleeve, including movement down into the seat and socket clearance during angled entry. Document the assembly sequence.
+- Feed the assembled PH plug through the empty USB-C window before installing the board. On the standard tray add a 5.4 mm wide opening below USB-C with a flat bottom and rounded edges. Hold the heat-shrunk pair with a 2.5 mm nylon tie through a printed saddle. Locate it with a flush tab at the foot of the end wall and a 7 mm ring around the existing corner post. Keep the sleeve and tie clear of the socket. Check a 10.2 × 5.0 mm plug gauge, a rounded 4.8 × 2.8 mm flat sleeve and the angled assembly path. Retain the separate R4.1 round exit on the expansion tray.
 
 ## Attachment and controls
 
@@ -27,7 +27,7 @@ Design a slim, single-colour, 3D-printable case for a LattePanda IOTA with the F
 
 ## Print project and checks
 
-Create one editable Bambu Studio 3MF with three labelled plates. Put the standard tray open side up and the lid grille down on plate 1. Put the insert with its snaps up on plate 2. Put the optional expansion tray and four upright spacers on plate 3. Exclude test pieces and alternate lid designs.
+Create one editable Bambu Studio 3MF with three labelled plates. Put the standard tray open side up, the saddle flat and the lid grille down on plate 1. Put the insert with its snaps up on plate 2. Put the optional expansion tray and four upright spacers on plate 3. Exclude test pieces and alternate lid designs.
 
 Preset Bambu PETG Translucent, fixed 0.20 mm layers, three wall loops, 0.45 mm case wall lines, 250 °C on the first layer then 245 °C, and a 70 °C bed. Use 25 mm/s outer walls and 30 mm/s inner walls. For the translucent shell, use 100% aligned rectilinear fill at 0° and zero separate top and bottom layers. On the insert use 25% grid fill, five top and three bottom layers and 0.42 mm outer lines. Keep supports and colour changes off. Use small outer brims only on the four sleeves.
 

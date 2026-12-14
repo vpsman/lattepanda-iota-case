@@ -77,7 +77,7 @@ def draw_part(image, mesh):
 
 
 def keep_lid(data, model, settings):
-    """Keep just the Sweep lid for owners of the R4.1 tray."""
+    """Keep just the Sweep lid for R4.1 and R4.2 tray owners."""
     obj = next(
         obj
         for obj in settings.findall("object")
@@ -127,13 +127,15 @@ def keep_lid(data, model, settings):
     for name in ("Description", "ProfileDescription"):
         model.find(
             f"{{*}}metadata[@name='{name}']"
-        ).text = "27 mm hub. Spare lid for a matching R4.1 tray only. Print grille down."
+        ).text = "27 mm hub. Spare lid for an R4.1 or R4.2 tray. Print grille down."
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--lid-only", action="store_true", help="Package a spare lid for a matching R4.1 tray only"
+        "--lid-only",
+        action="store_true",
+        help="Package a spare lid for a matching R4.1 or R4.2 tray",
     )
     args = parser.parse_args()
     with ZipFile(TEMPLATE) as template:
@@ -141,19 +143,14 @@ def main():
     model = ET.fromstring(data["3D/3dmodel.model"])
     settings = ET.fromstring(data["Metadata/model_settings.config"])
     model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-14"
-    title = "LattePanda IOTA · Vane 10 Sweep R4.1"
+    title = "LattePanda IOTA · Vane 10 Sweep R4.2"
     filename_out = TEMPLATE.name
     origins = ORIGINS
     if not args.lid_only:
         description = model.find("{*}metadata[@name='Description']")
-        intro = "R4.1 requires a matching tray and lid. Lower the insert with its arrow toward Ethernet. "
-        if not description.text.startswith(intro):
-            description.text = intro + description.text.removeprefix(
-                "R4 requires a matching tray and lid. Lower the insert with its arrow toward Ethernet. "
-            )
-        meta(settings.find("plate"), "plater_name").set(
-            "value", "R4.1 tray and R4.1 lid - 27 mm hub"
-        )
+        intro = "R4.2 standard tray, optional DC saddle and R4.1 lid. Fit the insert arrow towards Ethernet. "
+        description.text = intro + "Print plate 1" + description.text.split("Print plate 1", 1)[1]
+        meta(settings.find("plate"), "plater_name").set("value", "R4.2 tray + DC saddle + R4.1 lid")
     if args.lid_only:
         keep_lid(data, model, settings)
         title += " lid only"
@@ -162,7 +159,8 @@ def main():
     model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
     names = {
         "02_Sweep.stl": "Sweep R4.1 lid - 27 mm hub",
-        "01_Tray.stl": "Close-fit tray R4.1",
+        "01_Tray.stl": "Flat lead tray R4.2",
+        "04_Saddle.stl": "DC saddle - 2.5 mm cable tie",
         "Tray_M2.stl": "DFR1250 tray +15 mm R4.1",
     }
     for i, (plate, origin) in enumerate(zip(settings.findall("plate"), origins, strict=True), 1):

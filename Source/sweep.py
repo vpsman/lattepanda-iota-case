@@ -1,4 +1,4 @@
-"""VANE 10 · Sweep R4.1 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
+"""VANE 10 · Sweep R4.2 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
 Run python Source/sweep.py from the repository root. Dimensions in millimetres.
 STEP uses assembly coordinates, STL uses print coordinates.
 """
@@ -110,11 +110,19 @@ def opening(sign, limits, rise):
 # Pass the complete PH housing through the empty USB-C window first,
 # then slide the sleeve down into this U-shaped seat. Ease both edges.
 DC_Y, DC_Z = 22.23, 12.40
-DC_RADIUS = 3.10
+DC_RADIUS = 3.10  # Round seat retained for the optional expansion tray.
 
 
 def dc_exit(rise):
     def profile(x, flare):
+        if not rise:
+            # 5.4 wide with a flat land between the two R1.1 corners.
+            wire = (
+                c.Workplane("YZ", origin=(x, DC_Y, 14.2))
+                .rect(5.4 + 2 * flare, 6.0 + 2 * flare)
+                .val()
+            )
+            return wire.fillet2D(1.1 + flare, wire.Vertices())
         r = DC_RADIUS + flare
         return (
             c.Workplane("YZ", origin=(x, DC_Y, DC_Z + rise))
@@ -135,6 +143,29 @@ def dc_exit(rise):
         ],
         ruled=True,
     )
+
+
+# Standard tray only. A floor-level key under the cable seat prevents the
+# saddle lifting. The post surrounds the original screw without changing its stack.
+def dc_saddle():
+    # Printed flat, in assembly coordinates. Floor key prints on the bed.
+    foot = box(40.15, 27.65, 8.7, 16.84, FLOOR, 3.0, 1.25)
+    key = box(44.70, DC_Y, 1.60, 5.0, FLOOR, 2.0, 0.26)
+    # Slender neck around the post at the wall, full bearing on the inward side.
+    deck = box(40.30, DC_Y, 8.2, 6.0, FLOOR, 9.2, 0.80)
+    deck = c.Workplane(obj=deck).faces(">Z").edges().fillet(0.7).val()
+    solid = join(foot, [deck, key])
+    # 2.5 mm tie threads horizontally through the short bridge. The head
+    # sits beside the deck at the card end, clear of the USB-C shell.
+    tunnel = (
+        c.Workplane("XZ", origin=(40.30, 26.5, 8.00))
+        .rect(3.6, 2.4)
+        .extrude(8.5)
+        .edges("|Y")
+        .fillet(0.45)
+        .val()
+    )
+    return cut(solid, [tunnel, cyl(40.5, 31.5, 3.50, 1.8, 12)])
 
 
 def jack_bore(rise=0):
@@ -593,6 +624,8 @@ def frame(rise=0):
         ]
     )
 
+    if not rise:
+        tools.append(box(45, DC_Y, 3, 5.60, FLOOR - 0.10, 2.5))
     tools.extend(panel_cuts(False, rise))
     tools.extend(pad_clearance(x, rise) for x in BUTTONS)
     for i in range(13):
@@ -846,6 +879,7 @@ def main():
             save(args.out, "02_Sweep", lid(), TOP, True)
         elif part == "Tray":
             save(args.out, "01_Tray", lower_shell())
+            save(args.out, "04_Saddle", dc_saddle(), -FLOOR)
         elif part == "Grid":
             save(args.out, "03_Grid", mount(), FLOOR, True)
         elif part == "Expansion":
