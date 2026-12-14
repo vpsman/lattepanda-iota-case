@@ -147,9 +147,6 @@ def main():
     filename_out = TEMPLATE.name
     origins = ORIGINS
     if not args.lid_only:
-        description = model.find("{*}metadata[@name='Description']")
-        intro = "R4.2 standard tray, optional DC saddle and R4.1 lid. Fit the insert arrow towards Ethernet. "
-        description.text = intro + "Print plate 1" + description.text.split("Print plate 1", 1)[1]
         meta(settings.find("plate"), "plater_name").set("value", "R4.2 tray + DC saddle + R4.1 lid")
     if args.lid_only:
         keep_lid(data, model, settings)

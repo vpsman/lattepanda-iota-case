@@ -85,13 +85,14 @@ The [FIT0903 photo](https://dfimg.dfrobot.com/enshop/FIT0903/FIT0903_Main_01.jpg
 ## Assemble and mount
 
 1. Disconnect power. Seat the insert from inside the tray with its snaps facing through the floor and its arrow towards Ethernet. Guide both spring tabs inwards if needed. Check that both catches return, the flange sits flat and all four holes line up. Test on the grid with the tray empty before fitting the electronics.
-2. **For internal DC power, [fit the saddle before the corner post](#dc-cable-exit).** Start the four M3 × 6 mm 90° countersunk screws from underneath into the 18 mm standoffs on the insert ears. For the checked entry path, the standoffs sit in the tray before the board goes in. Connect the fan with the fins towards Ethernet. Raise the USB end about 16°, slide the jack into its hole and gently lower the USB end while guiding the board towards Ethernet. Stop if it catches. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
-3. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
-4. Align the exhaust with Ethernet. [Check the lid fit](#check-the-lid-fit), repeat the button check and verify fan clearance. To mount, engage the two upper hooks first, then the lower springs. Support the tray when releasing the lower springs.
+2. Choose the hardware for your tray before installing the 18 mm standoffs.
+   - **Standard tray** — For internal DC power, [fit the saddle before the corner post](#dc-cable-exit). Start four M3 × 6 mm 90° countersunk screws from underneath into the standoffs on the insert ears.
+   - **DFR1250 tray** — Remove the spacer brims. Place two 13.4 mm spacers under the 1.6 mm expansion board on the HDMI and USB-C side and two 15 mm spacers opposite. Use M3 × 20 mm screws through the stack and verify thread engagement in the standoffs. Check the ribbon and populated SSD separately. This tray needs its own cable restraint.
+3. With all four posts in place, connect the fan with the fins towards Ethernet. Raise the USB end about 16°, slide the jack into its hole and gently lower the USB end while guiding the board towards Ethernet. Stop if it catches. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
+4. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
+5. Align the exhaust with Ethernet. [Check the lid fit](#check-the-lid-fit), repeat the button check and verify fan clearance. To mount, engage the two upper hooks first, then the lower springs. Support the tray when releasing the lower springs.
 
 **Smaller screw heads** — The 90° seats now start at 6.2 mm instead of 6.6 mm. The taper leaves 0.20 mm more plastic all around each hole. The M3 shank and the insert are unchanged. Ideal 5.4–6.0 mm heads sit 0.40–0.10 mm below the surface. Real screw rims vary. Tighten evenly by hand and check that the ears clamp before the screws bottom out. Stop if the plastic whitens or a head stands proud.
-
-The optional tray adds 15 mm for a DFR1250. Remove the spacer brims. The two 13.4 mm spacers sit under the 1.6 mm expansion board on the HDMI and USB-C side. The two 15 mm spacers go opposite. Verify M3 × 20 mm screw engagement. The design accounts for the bare expansion board outline. Check the ribbon and populated SSD separately.
 
 ## Check the lid fit
 
