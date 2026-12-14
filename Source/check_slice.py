@@ -37,7 +37,20 @@ def extrusions(path):
 
 
 def check_slots(path, centre_y):
-    for z, segments in extrusions(path).items():
+    layers = extrusions(path)
+    # The stock layout places the tray and saddle entirely below Y=90.
+    # Verify the lid outline at print Z=2 before probing specific slots.
+    lid = [seg for seg in layers[2.0] if centre_y == 90 or min(a[1] for a in seg) > 90]
+    # Centre lines sit half a 0.45 mm extrusion inside the 91.2 × 79 mm rim.
+    expected = (44.625, centre_y - 39.275, 135.375, centre_y + 39.275)
+    if not lid or any(
+        abs(a - b) > 0.05 for a, b in zip(MultiLineString(lid).bounds, expected, strict=True)
+    ):
+        raise ValueError(
+            "Unexpected placement. Restore the stock plate layout and use "
+            "--lid-only for the centred spare."
+        )
+    for z, segments in layers.items():
         lines = MultiLineString(segments)
         for cx in (61, 106):
             for side in (-1, 1):
@@ -45,19 +58,18 @@ def check_slots(path, centre_y):
                 def point(dx, radius, cx=cx, side=side):
                     return cx + dx, centre_y + side * radius
 
+                # The root flares towards the wall on the first three
+                # layers. Follow its rear slot out to the flanks.
+                start, end = (35.3, 37.76) if z < 2 else (34, 37.67)
                 for sign in (-1, 1):
                     where = (z, cx, side, sign)
-                    # The taper still joins the roof behind the stem on the
-                    # first three layers. Probe only the two flank slots here.
                     edge = sign * 5.8
-                    start, end = (35.3, 37.5) if z < 2 else (34, 37.67)
                     slot = LineString([point(edge, start), point(edge, end)])
                     assert lines.distance(slot) > 0.33, ("blocked flank", where)
                     bead = Point(point(sign * 5.36, 36.8))
                     assert lines.distance(bead) < 0.20, ("missing hook edge", where)
-                if z >= 2:
-                    back = LineString([point(-5.8, 37.67), point(5.8, 37.67)])
-                    assert lines.distance(back) > 0.33, ("blocked back", z, cx, side)
+                back = LineString([point(-5.8, end), point(5.8, end)])
+                assert lines.distance(back) > 0.33, ("blocked back", z, cx, side)
     print("Four hooks clear on all 42 sampled layers.")
 
 

@@ -73,7 +73,10 @@ def outer(z, h):
 # The four-hole plate reaches X=44.20, the board X=44.00.
 REAR = 44.70
 FRONT = W / 2
-JACK_Y, JACK_Z, JACK_R = -4.65, 18.35, 2.95
+JACK_Y, JACK_Z, JACK_R = -4.65, 18.35, 3.00
+# Preserve the 15.40 mm sill. Raise the circular crown to a layer
+# boundary without moving the connector or the plug gauge.
+BORE_Z = JACK_Z + 0.05
 # Socket-side Y min, Y max, Z min, Z max, corner radius. Trim to the
 # mating faces with clearance for slim plug noses. The card and USB-C
 # now have independent openings with a full two-path divider.
@@ -172,7 +175,7 @@ def dc_saddle():
 
 
 def jack_bore(rise=0):
-    return c.Solid.makeCylinder(JACK_R, 3, (44, JACK_Y, JACK_Z + rise), (1, 0, 0))
+    return c.Solid.makeCylinder(JACK_R, 3, (44, JACK_Y, BORE_Z + rise), (1, 0, 0))
 
 
 # The low corner of the stacked USB shell sweeps close to the rim

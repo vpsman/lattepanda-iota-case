@@ -1,6 +1,7 @@
 """Check generated STEP geometry. These gauges do not predict clip forces."""
 
 from itertools import product
+from math import sqrt
 
 import cadquery as cq
 import sweep as s
@@ -236,6 +237,33 @@ def tie_envelope():
     )
 
 
+def stepped_bore():
+    """Ideal 0.20 mm slices of the 6 mm opening, before sag or shrinkage."""
+    # Both trays bridge at Z=21.40 relative to the standard floor. The
+    # expansion adds 75 whole layers. Include the stair edges below the
+    # bridge, since they can be closer to the barrel than the bridge itself.
+    assert abs(s.BORE_Z + s.JACK_R - 21.40) < 1e-6
+    assert abs(s.BORE_Z - s.JACK_R - 15.40) < 1e-6
+    edge = []
+    for i in range(30):
+        z = 15.40 + i * 0.20
+        half = sqrt(s.JACK_R**2 - (z + 0.10 - s.BORE_Z) ** 2)
+        if i != 15:  # The two centre layers share one vertical edge.
+            edge.append((half, z))
+        edge.append((half, z + 0.20))
+    outline = edge + [(-y, z) for y, z in reversed(edge)]
+    return (
+        cq.Workplane("YZ", origin=(s.REAR, s.JACK_Y, 0))
+        .center(0, s.BORE_Z)
+        .rect(8, 8)
+        .center(0, -s.BORE_Z)
+        .polyline(outline)
+        .close()
+        .extrude(s.FRONT - s.REAR)
+        .val()
+    )
+
+
 def check_entry(tray, expansion=False):
     """Lower the USB end while sliding the jack into the closed bore.
 
@@ -274,24 +302,20 @@ def check_entry(tray, expansion=False):
     # Let the jack ride slightly below centre during entry. Blend the
     # offset back to zero as the PCB comes to rest on the corner posts.
     post = s.cyl(40.5, 31.5, 3.25, 2.4, 18)
-    # The stock 0.20 mm slice bridges the 21.30 mm crown with the
-    # 21.20–21.40 mm layer. The expansion tray adds 75 whole layers.
-    # Test the flat underside of that layer as well as the round bore.
-    crown = s.box((s.REAR + s.FRONT) / 2, s.JACK_Y, s.FRONT - s.REAR, 2 * s.JACK_R, 21.20, 0.20)
+    steps = stepped_bore()
     clearance = []
     for angle, dx, dz in poses:
-        dz -= min(0.125, angle * 0.018)
+        drop = min(0.125, angle * 0.018)
+        dz -= drop
 
         def move(part, angle=angle, dx=dx, dz=dz):
             return part.rotate((46, 0, 18.35), (46, 1, 18.35), angle).translate((dx, 0, dz))
 
-        # The crown of the circular jack opening is the tightest part of
-        # the tilt for the barrel. Track it separately from the board edge.
+        # Check the recommended path and a nominal entry without the drop.
         jack = move(barrel)
-        nominal = wall.distance(jack)
-        assert nominal > 0.26, (angle, dx)
-        gap = min(nominal, crown.distance(jack))
-        assert gap > 0.16, (angle, dx, gap)
+        gap = min(wall.distance(jack), steps.distance(jack))
+        assert gap > 0.25, (angle, dx, gap)
+        assert steps.distance(jack.translate((0, 0, drop))) > 0.15, (angle, dx)
         clearance.append(gap)
         if angle:
             assert post.distance(move(pcb)) > 0.03, (angle, dx)
@@ -299,7 +323,7 @@ def check_entry(tray, expansion=False):
             assert wall.distance(move(gauge)) > 0.08, (angle, dx)
         assert opposite.distance(move(stack)) > 0.08, (angle, dx)
         assert sleeve.distance(move(usb_c)) > 1.3, (angle, dx)
-    print(f"Sampled jack entry clears both ends. Flat crown margin {min(clearance):.3f} mm before sag.")
+    print(f"Sampled jack entry clears both ends. Stepped bore margin {min(clearance):.3f} mm before sag.")
 
 
 def check_drop(tray, insert):

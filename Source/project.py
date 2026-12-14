@@ -77,7 +77,7 @@ def draw_part(image, mesh):
 
 
 def keep_lid(data, model, settings):
-    """Keep just the Sweep lid for R4.1 and R4.2 tray owners."""
+    """Keep just the Sweep lid for R4.1 through R4.3 tray owners."""
     obj = next(
         obj
         for obj in settings.findall("object")
@@ -127,7 +127,7 @@ def keep_lid(data, model, settings):
     for name in ("Description", "ProfileDescription"):
         model.find(
             f"{{*}}metadata[@name='{name}']"
-        ).text = "27 mm hub. Spare lid for an R4.1 or R4.2 tray. Print grille down."
+        ).text = "27 mm hub. Spare lid for an R4.1, R4.2 or R4.3 tray. Print grille down."
 
 
 def main():
@@ -135,7 +135,7 @@ def main():
     parser.add_argument(
         "--lid-only",
         action="store_true",
-        help="Package a spare lid for a matching R4.1 or R4.2 tray",
+        help="Package a spare lid for a matching R4.1, R4.2 or R4.3 tray",
     )
     args = parser.parse_args()
     with ZipFile(TEMPLATE) as template:
@@ -147,7 +147,7 @@ def main():
     filename_out = TEMPLATE.name
     origins = ORIGINS
     if not args.lid_only:
-        meta(settings.find("plate"), "plater_name").set("value", "R4.2 tray + DC saddle + R4.3 lid")
+        meta(settings.find("plate"), "plater_name").set("value", "R4.3 tray + DC saddle + R4.3 lid")
     if args.lid_only:
         keep_lid(data, model, settings)
         title += " lid only"
@@ -156,9 +156,9 @@ def main():
     model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
     names = {
         "02_Sweep.stl": "Sweep R4.3 lid - 27 mm hub",
-        "01_Tray.stl": "Flat lead tray R4.2",
+        "01_Tray.stl": "Flat lead tray R4.3",
         "04_Saddle.stl": "DC saddle - 2.5 mm cable tie",
-        "Tray_M2.stl": "DFR1250 tray +15 mm R4.1",
+        "Tray_M2.stl": "DFR1250 tray +15 mm R4.3",
     }
     for i, (plate, origin) in enumerate(zip(settings.findall("plate"), origins, strict=True), 1):
         image = Image.new("RGB", (1440, 1440), "#142c39")
