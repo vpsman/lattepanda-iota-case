@@ -1,4 +1,4 @@
-"""VANE 10 · Sweep R4 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
+"""VANE 10 · Sweep R4.1 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
 Run python Source/sweep.py from the repository root. Dimensions in millimetres.
 STEP uses assembly coordinates, STL uses print coordinates.
 """
@@ -107,6 +107,36 @@ def opening(sign, limits, rise):
     return c.Solid.makeLoft([section(REAR - 0.05), section(FRONT + 0.05)], ruled=True)
 
 
+# Pass the complete PH housing through the empty USB-C window first,
+# then slide the sleeve down into this U-shaped seat. Ease both edges.
+DC_Y, DC_Z = 22.23, 12.40
+DC_RADIUS = 3.10
+
+
+def dc_exit(rise):
+    def profile(x, flare):
+        r = DC_RADIUS + flare
+        return (
+            c.Workplane("YZ", origin=(x, DC_Y, DC_Z + rise))
+            .moveTo(-r, 5)
+            .lineTo(-r, 0)
+            .threePointArc((0, -r), (r, 0))
+            .lineTo(r, 5)
+            .close()
+            .val()
+        )
+
+    return c.Solid.makeLoft(
+        [
+            profile(REAR - 0.12, 0.34),
+            profile(REAR + 0.22, 0),
+            profile(FRONT - 0.22, 0),
+            profile(FRONT + 0.12, 0.34),
+        ],
+        ruled=True,
+    )
+
+
 def jack_bore(rise=0):
     return c.Solid.makeCylinder(JACK_R, 3, (44, JACK_Y, JACK_Z + rise), (1, 0, 0))
 
@@ -135,14 +165,19 @@ def yz(x, w, side, pts):
 # edges down. Radial coordinates below are mirrored for the opposite side.
 LOCKS = (-29.0, 16.0)
 DETENT = -6.0
-KX = (-18.0, 5.0, 31.0)
-WALL_IN = 37.70
+# Each hook is between two boxed guides. Keep the hook free to flex
+# independently of the grip on the sidewalls.
+GUIDES = ((-37.85, 4.3), (-18.0, 8.4), (5.0, 8.1), (26.5, 7.0))
+GUIDE_IN, GUIDE_OUT = 36.70, 37.95
+GUIDE_GAP = 0.18
+GUIDE_HEIGHT = 3.20
+WALL_IN = 37.52
 TOE = 38.70
 BEARING_Z = 22.40
 LEDGE_Z = 22.60
-LOCK_W = 10.40
-FLAT_W = 7.20
-STOP_W = 6.40
+LOCK_W = 11.20
+FLAT_W = 8.40
+STOP_W = 7.60
 BIAS = 0.16
 RELEASE = TOE - WALL_IN + 0.15
 
@@ -153,6 +188,7 @@ def lock_tab(x, side, deflection=0):
     neck = 37.45
     # In print orientation the two 45 degree cheeks support the ends of
     # the short bridge across the square shoulder. They also preload the seam.
+    # Stop the tip one layer shorter so the deeper stop clears on opening.
     shoulder = BEARING_Z + TOE - neck
     leaf = yz(
         x,
@@ -164,8 +200,8 @@ def lock_tab(x, side, deflection=0):
             (36.08 - d, shoulder),
             (36.18 - d, 22.30),
             (36.60 - d, 21.40),
-            (36.60 - d, 20.20),
-            (37.36 - d, 20.20),
+            (36.60 - d, 20.40),
+            (37.36 - d, 20.40),
             (TOE - d, 21.50),
             (TOE - d, BEARING_Z),
             (neck - d, BEARING_Z),
@@ -194,7 +230,7 @@ def lock_pocket(x, side, rise=0):
     width = LOCK_W + 0.80
     # Bridge the 0.8 mm outer skin two layers before starting the ledge.
     # Otherwise the slicer starts an unanchored loop above the pick slot.
-    slot = box(x, side * 38.65, STOP_W, 2.70, top - 1.60, 1.20)
+    slot = box(x, side * 38.65, 5.2, 2.70, top - 1.60, 1.20)
     slot = c.Workplane(obj=slot).edges("|Y and <Z").fillet(0.45).val()
     # Separate recesses flank the central ledge. Leave 0.40 mm axial
     # clearance between the edge of the stop and each sloping cheek.
@@ -257,35 +293,55 @@ def detent_pocket(side, rise):
     )
 
 
-def keys(female=False, rise=0):
-    # A V on each end constrains Y. Six side keys carry X shear.
-    # The flanks have 0.08 mm horizontal relief when seated.
+def guide_foot(x, width, side, rise):
+    # Support the tongues with a 45 degree ramp. Stay over the moving
+    # keys on the control side. Elsewhere take up room beside the PCB.
     z = SEAM + rise
-    bottom = -0.22
-    top = 1.44 if female else 1.20
-    out = []
-    for s in [-1, 1]:
-        w = 2.38 + (0.08 if female else 0)
-        for x in KX:
-            dx = 1.50 if female else 0.86
-            pts = [
-                (x + u, z + v)
-                for u, v in [
-                    (-w + bottom, bottom),
-                    (w - bottom, bottom),
-                    (w - top, top),
-                    (-w + top, top),
-                ]
-            ]
-            out.append(
-                c.Workplane("XZ", origin=(0, 38.6 * s + dx, 0))
-                .polyline(pts)
-                .close()
-                .extrude(2 * dx)
-                .val()
-            )
-    out.append(end_key(-1, female, rise))
-    return out
+    if side < 0 and x > 22:
+        return yz(x, width, side, [(37.90, z - 1.2), (38.3, z - 1.2), (38.3, z), (GUIDE_IN, z)])
+    return yz(
+        x,
+        width,
+        side,
+        [(37.90, z - 8.3), (38.32, z - 8.3), (38.32, z), (35.90, z), (35.90, z - 6.30)],
+    )
+
+
+def guide(x, width, side, rise=0):
+    # Flat faces arrest inward and outward slip. Only the tip is tapered.
+    tongue = box(
+        x,
+        side * (GUIDE_IN + GUIDE_OUT) / 2,
+        width,
+        GUIDE_OUT - GUIDE_IN,
+        SEAM + rise - 0.12,
+        GUIDE_HEIGHT + 0.12,
+    )
+    return cham(tongue, ">Z", 0.34)
+
+
+def guide_socket(x, width, side):
+    # Printed upside down from the lid roof. The blind pocket opens
+    # towards the tray, with a continuous inside and outside wall.
+    return box(
+        x,
+        side * (GUIDE_IN + GUIDE_OUT) / 2,
+        width + 0.42,
+        GUIDE_OUT - GUIDE_IN + 2 * GUIDE_GAP,
+        SEAM - 1,
+        GUIDE_HEIGHT + 1.38,
+    )
+
+
+def socket_back(x, width, side):
+    return box(x, side * 37.24, width + 2.3, 3.44, SEAM, TOP - SEAM - 1.5)
+
+
+def ledge_stock(x, side, rise):
+    # Extend the square stop inward while keeping the original outer face.
+    return box(
+        x, side * (WALL_IN + 38.15) / 2, LOCK_W + 1.45, 38.15 - WALL_IN, 20.75 + rise, SEAM - 20.75
+    )
 
 
 def end_key(sign, female, rise=0):
@@ -410,7 +466,7 @@ RELIEF = 0.65
 
 def panel_cuts(cover=False, rise=0):
     # 45 degree returns to the side rails above and below the thin flats.
-    lo, hi = (26.5, 34.95) if cover else (2.75, 20.94 + rise)
+    lo, hi = (26.5, 34.95) if cover else (2.75, 16.65 + rise)
     a, b = SIDE - 2.0, SIDE - WALL
     sec = [(a, lo), (b, lo + b - a), (b, hi - b + a), (a, hi)]
     tools = []
@@ -519,6 +575,7 @@ def stops(x, r=0):
 
 def frame(rise=0):
     a = outer(FLOOR, SEAM - FLOOR + rise).cut(shell(FLOOR - 0.5, SEAM - FLOOR + rise + 1))
+    a = join(a, [ledge_stock(x, side, rise) for x in LOCKS for side in (-1, 1)])
     tools = [lock_pocket(x, s, rise) for x in LOCKS for s in (-1, 1)]
     tools.extend(detent_pocket(s, rise) for s in (-1, 1))
     # Finger access at the lid seam, on the two long edges.
@@ -527,7 +584,13 @@ def frame(rise=0):
     for sign, bank in ((-1, USB_END), (1, ETHERNET_END)):
         tools.extend(opening(sign, limits, rise) for limits in bank)
     tools.extend(
-        [jack_bore(rise), stack_clearance(rise), cooler_entry(rise), end_key(1, True, rise)]
+        [
+            dc_exit(rise),
+            jack_bore(rise),
+            stack_clearance(rise),
+            cooler_entry(rise),
+            end_key(1, True, rise),
+        ]
     )
 
     tools.extend(panel_cuts(False, rise))
@@ -539,7 +602,11 @@ def frame(rise=0):
         dx = min(2.72, ht * 0.32)
         pts = [(x, z), (x + 2.5, z), (x + 2.5 + dx, z + ht), (x + dx, z + ht)]
         tools.append(c.Workplane("XZ", origin=(0, 42, 0)).polyline(pts).close().extrude(84).val())
-    a = join(cut(a, tools), keys(False, rise))
+    lands = [end_key(-1, False, rise)]
+    for side in (-1, 1):
+        for x, width in GUIDES:
+            lands.extend((guide_foot(x, width, side, rise), guide(x, width, side, rise)))
+    a = join(cut(a, tools), lands)
     for i, x in enumerate(BUTTONS):
         a = join(a, stops(x, rise) + [button(x, rise, i == 1)])
     return a
@@ -664,7 +731,10 @@ def lid():
     tools.extend(sweep())
     tools.extend(panel_cuts(True))
     tools.append(window())
-    t = cut(a, tools + keys(True))
+    t = cut(a, tools + [end_key(-1, True)])
+    backs = [socket_back(x, w, side) for side in (-1, 1) for x, w in GUIDES]
+    pockets = [guide_socket(x, w, side) for side in (-1, 1) for x, w in GUIDES]
+    t = cut(join(t, backs), pockets)
     locks = [lock_tab(x, s) for x in LOCKS for s in (-1, 1)]
     return join(t, [end_key(1, False)] + locks + [detent(s) for s in (-1, 1)])
 

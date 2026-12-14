@@ -33,7 +33,7 @@ def load(name, folder=s.ROOT / "build" / "CAD"):
 
 def check_lock(rail, x, side):
     # At first the two sloped cheeks preload the seam. 0.20 mm of axial
-    # movement brings the flat faces together with 0.64 mm overlap left.
+    # movement brings the flat faces together with 0.82 mm overlap left.
     free = s.lock_tab(x, side)
     seated = s.lock_tab(x, side, s.BIAS)
     released = s.lock_tab(x, side, s.RELEASE)
@@ -47,17 +47,20 @@ def check_lock(rail, x, side):
     assert not hits(at_stop, 0.20)
     # Isolate the flat part. The original ramp design would continue up
     # and in. The new stop must still block a nearly retracted hook.
-    stop = rail.intersect(s.box(x, side * 38.6, 6.0, 2.0, 22.6, 1.0))
-    for travel in (0.41, 0.95):
+    stop = rail.intersect(s.box(x, side * 38.6, 7.4, 2.4, 22.6, 1.0))
+    for travel in (0.41, 0.95, 1.13):
         hook = s.lock_tab(x, side, travel).translate((0, 0, 0.25))
         assert stop.intersect(hook).Volume() > 0.01, (x, side, travel)
     # A thin pick can push the vertical face without hitting the wall.
-    pick = s.box(x, side * 38.8, 3.0, 2.5, 21.65, 0.45)
+    pick = s.box(x, side * 38.71, 3.0, 2.68, 21.65, 0.45)
     assert rail.distance(pick) > 0.09 and seated.intersect(pick).Volume() > 0.1
     assert abs(released.distance(pick)) < 1e-5
     for lift in (0, 0.25, 0.60, 1.6, 2.8, 3.2, 4.4):
         assert not hits(released, lift), (x, side, lift)
     assert not hits(free, 4.4)
+    # Avoid solving grip by moving the hooks into the board or cooler.
+    assert released.distance(s.box(0, 0, 88, 70, 20.4, 1)) > 0.23
+    assert released.distance(s.box(0, 0, 87, 69, 21.4, 11)) > 0.23
 
 
 def check_joint(tray, lid):
@@ -68,13 +71,16 @@ def check_joint(tray, lid):
     for side in (-1, 1):
         for x in s.LOCKS:
             assert (
-                sum(abs(a.Center().x - x) < 5.3 and a.Center().y * side > 37.7 for a in clashes)
+                sum(
+                    abs(a.Center().x - x) < s.LOCK_W / 2 and a.Center().y * side > s.WALL_IN
+                    for a in clashes
+                )
                 == 2
             )
             rail = tray.intersect(s.box(x, 38 * side, 12, 10, 19.5, 7))
             check_lock(rail, x, side)
         assert any(
-            abs(a.Center().x - s.DETENT) < 0.01 and a.Center().y * side > 37.7 for a in clashes
+            abs(a.Center().x - s.DETENT) < 0.01 and a.Center().y * side > s.WALL_IN for a in clashes
         )
         rail = tray.intersect(s.box(s.DETENT, side * 38, 12, 10, 20.5, 5.5))
         for lift in (0, 0.2, 0.6, 1.8):
@@ -84,6 +90,29 @@ def check_joint(tray, lid):
                 contact = rail.intersect(tab).Volume() > 1e-5
                 assert contact == (delta < 0), (side, lift, delta)
     print("Four square stops block lift and clear on release. Both centre detents engage.")
+
+
+def check_guides(tray, lid):
+    # Use the STEP faces to measure independent movement of each side.
+    # A squeeze or outward bow should hit a straight face well before the
+    # hooks can disengage. Keep the constraint until the hooks clear.
+    for side in (-1, 1):
+        for x, w in s.GUIDES:
+            area = s.box(x, side * 37.6, w + 0.8, 5, s.SEAM + 0.001, 3.7)
+            tab = tray.intersect(area)
+            receiver = lid.intersect(s.box(x, side * 37.6, w + 1.3, 5, s.SEAM - 0.001, 4))
+            assert abs(tab.distance(receiver) - s.GUIDE_GAP) < 1e-5
+            for sign in (-1, 1):
+                for lift in (0, 0.2, 1.8):
+                    assert (
+                        tab.intersect(
+                            receiver.translate((0, sign * (s.GUIDE_GAP + 0.03), lift))
+                        ).Volume()
+                        > 0.05
+                    )
+    # Original 0.64 mm of flat engagement remains even at full guide play.
+    assert s.TOE - s.BIAS - (s.LEDGE_Z - s.BEARING_Z) - s.WALL_IN - s.GUIDE_GAP >= 0.6399
+    print("All eight guides limit relative wall motion in both directions.")
 
 
 def check_insert(tray, insert):
@@ -176,6 +205,8 @@ def check_entry(tray):
     pcb = s.box(42, 0, 4, 70, 20.4, 1.0)
     cooler = s.box(42, 0, 3, 69, 24.5, 6.15)
     stack = s.box(-42.4, -20.37, 3.0, 13.0, 4.835, 14.27)
+    usb_c = s.box(39, 22.23, 10, 9.4, 17.07, 3.33)
+    sleeve = cq.Solid.makeCylinder(2.70, 21, (30, 22.23, 12.40), (1, 0, 0))
     poses = [
         (16, -2.35, 0.25),
         (16, -1.75, 0.08),
@@ -202,6 +233,7 @@ def check_entry(tray):
         for gauge in (barrel, pcb, cooler):
             assert wall.distance(move(gauge)) > 0.08, (angle, dx)
         assert opposite.distance(move(stack)) > 0.08, (angle, dx)
+        assert sleeve.distance(move(usb_c)) > 1.3, (angle, dx)
     print("Sampled jack-first insertion clears both end walls.")
 
 
@@ -234,6 +266,48 @@ def check_screws(tray, insert):
     print("Four 90 degree seats accept 5.4 to 6.0 mm sample heads.")
 
 
+def check_controls(tray):
+    for x in s.BUTTONS:
+        control = tray.intersect(s.box(x, -37, 7.6, 6, 16, 7))
+        switch = s.box(x, -35.38, 2, 0.76, 18.79, 1.37)
+        assert abs(control.distance(switch) - 0.40) < 1e-5
+    print("Both switch noses have 0.4 mm nominal clearance.")
+
+
+def check_dc_exit(tray):
+    # A straight sweep of a rectangular PH housing through the EMPTY tray.
+    # No corner fillet is assumed on the housing. Allow for the standoff.
+    plug = s.box(42, 22.23, 20, 10.2, 16.14, 5.0)
+    post = s.cyl(40.5, 31.5, 3.25, 2.4, 18)
+    assert tray.distance(plug) > 0.24 and post.distance(plug) > 0.9
+    # Continuous sweep of the sleeved lead down from the window. This
+    # includes the throat and both edge bevels, not the internal wire bend.
+    path = (
+        cq.Workplane("YZ", origin=(30, 22.23, 12.40))
+        .moveTo(-2.7, 0)
+        .threePointArc((0, -2.7), (2.7, 0))
+        .lineTo(2.7, 6.24)
+        .threePointArc((0, 8.94), (-2.7, 6.24))
+        .close()
+        .extrude(21)
+        .val()
+    )
+    assert tray.distance(path) > 0.24
+    # The parked sleeve must clear the socket as the board enters.
+    sleeve = cq.Solid.makeCylinder(2.70, 21, (30, 22.23, 12.40), (1, 0, 0))
+    assert tray.distance(sleeve) > 0.39
+    print("Empty tray passes a 10.2 x 5.0 mm housing and a 5.4 mm sleeve into its seat.")
+
+
+def check_vent(tray):
+    # Bare lead ends, through the final diagonal slot on the side without
+    # buttons. This checks mechanical clearance only, not strain relief.
+    for x, z in ((17.482, 8.6), (18.314, 11.2)):
+        wire = cq.Solid.makeCylinder(0.9, 22, (x, 23, z), (0, 1, 0))
+        assert tray.distance(wire) > 0.28
+    print("Two 1.8 mm round gauges clear the last vent on the plain side.")
+
+
 def check_grille(lid):
     """Check the exported grille against the FIT1027 face and intake lip."""
     # A slice below the blind hub markings must be solid across the motor.
@@ -260,6 +334,11 @@ def main():
         print(name)
         tray = load(name).translate((0, 0, -rise))
         check_joint(tray, lid)
+        check_guides(tray, lid)
+        check_controls(tray)
+        check_dc_exit(tray)
+        if rise == 0:
+            check_vent(tray)
         check_ports(tray, lid)
         check_end_fit(tray, lid)
         check_entry(tray)
