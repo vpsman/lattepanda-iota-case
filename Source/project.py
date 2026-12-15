@@ -76,12 +76,12 @@ def draw_part(image, mesh):
         draw.polygon(list(map(tuple, xy[i])), fill=tuple(int(v * light) for v in (182, 218, 221)))
 
 
-def keep_lid(data, model, settings):
-    """Keep just the Sweep lid for R4.1 through R4.3 tray owners."""
+def keep_one(data, model, settings, filename, label, description):
+    """Centre a single accessory from plate one, retaining its stock print settings."""
     obj = next(
         obj
         for obj in settings.findall("object")
-        if meta(obj.find("part"), "source_file").get("value") == "02_Sweep.stl"
+        if meta(obj.find("part"), "source_file").get("value") == filename
     )
     uid = obj.get("id")
     part_id = obj.find("part").get("id")
@@ -94,7 +94,7 @@ def keep_lid(data, model, settings):
     for instance in plate.findall("model_instance"):
         if meta(instance, "object_id").get("value") != uid:
             plate.remove(instance)
-    meta(plate, "plater_name").set("value", "Sweep R4.3 lid only")
+    meta(plate, "plater_name").set("value", label)
     cuts = ET.fromstring(data["Metadata/cut_information.xml"])
     for parent, key, keep in (
         (model.find("{*}resources"), "id", uid),
@@ -125,14 +125,19 @@ def keep_lid(data, model, settings):
         config[field] = config[field][:1]
     data["Metadata/project_settings.config"] = json.dumps(config, indent=4)
     for name in ("Description", "ProfileDescription"):
-        model.find(
-            f"{{*}}metadata[@name='{name}']"
-        ).text = "27 mm hub. Spare lid for an R4.1, R4.2 or R4.3 tray. Print grille down."
+        model.find(f"{{*}}metadata[@name='{name}']").text = description
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    single = parser.add_mutually_exclusive_group()
+    single.add_argument(
+        "--twin", action="store_true", help="Full three plates with closed-hex saddle"
+    )
+    single.add_argument(
+        "--twin-only", action="store_true", help="Closed-hex two-post DC saddle only"
+    )
+    single.add_argument(
         "--lid-only",
         action="store_true",
         help="Package a spare lid for a matching R4.1, R4.2 or R4.3 tray",
@@ -146,17 +151,53 @@ def main():
     title = "LattePanda IOTA · Vane 10 Sweep R4.3"
     filename_out = TEMPLATE.name
     origins = ORIGINS
-    if not args.lid_only:
-        meta(settings.find("plate"), "plater_name").set("value", "R4.3 tray + DC saddle + R4.3 lid")
-    if args.lid_only:
-        keep_lid(data, model, settings)
+    if args.twin or args.twin_only:
+        label = "Two-post DC saddle - 4.90 mm closed hex"
+        description = (
+            "Standard R4.2/R4.3 tray only. Use two 18 mm M3 posts, estimated 4.76 mm "
+            "across flats, and one 2.5 mm cable tie. Test both posts by hand first. "
+            "Fit the tab under USB-C before installing the USB-C and Ethernet posts."
+        )
+        if args.twin_only:
+            title += " closed-hex saddle"
+            filename_out = "IOTA_Twin_Closed_A1_mini.3mf"
+            origins = ORIGINS[:1]
+            keep_one(data, model, settings, "04_Saddle.stl", label, description)
+        else:
+            title += " with two-post DC saddle"
+            filename_out = "IOTA_R4_3_Twin_Closed_A1_mini.3mf"
+            meta(settings.find("plate"), "plater_name").set(
+                "value", "R4.3 tray + two-post saddle + lid"
+            )
+            for name in ("Description", "ProfileDescription"):
+                field = model.find(f"{{*}}metadata[@name='{name}']")
+                field.text = (field.text or "").replace("optional DC saddle", "two-post DC saddle")
+                field.text += " " + description
+        part = next(part for part in settings.findall("object/part")
+                    if meta(part, "source_file").get("value") == "04_Saddle.stl")
+        meta(part, "source_file").set("value", "05_Twin.stl")
+        model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-15"
+    elif args.lid_only:
+        keep_one(
+            data,
+            model,
+            settings,
+            "02_Sweep.stl",
+            "Sweep R4.3 lid only",
+            "27 mm hub. Spare lid for an R4.1, R4.2 or R4.3 tray. Print grille down.",
+        )
         title += " lid only"
         filename_out = "IOTA_Sweep_R4_3_Lid_only.3mf"
         origins = ORIGINS[:1]
+    else:
+        meta(settings.find("plate"), "plater_name").set(
+            "value", "R4.3 tray + DC saddle + R4.3 lid"
+        )
     model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
     names = {
         "02_Sweep.stl": "Sweep R4.3 lid - 27 mm hub",
         "01_Tray.stl": "Flat lead tray R4.3",
+        "05_Twin.stl": "Two-post DC saddle - 4.90 mm closed hex",
         "04_Saddle.stl": "DC saddle - 2.5 mm cable tie",
         "Tray_M2.stl": "DFR1250 tray +15 mm R4.3",
     }

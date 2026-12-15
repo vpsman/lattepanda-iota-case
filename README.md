@@ -13,7 +13,9 @@ The standard case measures **91.2 × 79 × 34.4 mm** above the grid. The end vie
 
 > **Print plate 1 for the standard case.** Reuse your four-hole openGrid insert. If you have an R4.1 or R4.2 tray and the jack fits, print just the R4.3 lid. The only change to the tray since R4.2 is a slightly larger round jack opening. The DC saddle needs the R4.2 or R4.3 standard tray.
 >
-> The R4.3 lid sits 1 mm lower. Replace the earlier R4.1 lid because its USB-end hooks can fuse to the guides. R4 and older lids lack the matching guide pockets. Try the locks on the empty tray before fitting the board. Physical retention remains to be verified in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
+> The R4.3 lid sits 1 mm lower. Replace the earlier R4.1 lid because its USB-end hooks can fuse to the guides. R4 and older lids lack the matching guide pockets. Try the locks on the empty tray before fitting the board. The printed R4.3 lid and tray now clip together snugly after the [loose fit reported in #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
+
+> **Closed-hex saddle option** — [Download all three plates with the two-post saddle](Bambu_Studio/IOTA_R4_3_Twin_Closed_A1_mini.3mf). Plate 1 takes about 3 h 50 min and 29.84 g. The two 4.90 mm sockets target posts measuring about 4.76 mm across flats. See the [fit and installation instructions](Twin_saddle.md) before printing.
 
 ## Choose the plates
 
@@ -52,7 +54,7 @@ Four hooks snap under 7.6 mm wide flat ledges. After 0.20 mm of lift the hooks h
 
 Eight short tongues on the tray engage 3.2 mm into pockets in the lid. Two tongues flank each hook, so squeezing either long wall loads both halves together. Each guide has 0.18 mm lateral clearance per face. Separate 0.40 mm slots on either side of each hook let its spring flex independently of the guide blocks.
 
-Recesses at the four hook roots recover 0.60 mm of flex length and leave 1.20 mm of roof. The distance from the end of the root taper to the bearing face is 10.1 mm, down from 10.5 mm on R4.1. Each spring leaf tapers from 1.66 mm at the root to 1.20 mm near the shoulder. The thinner leaves should take less force to release, but they may also flex out of engagement more easily under a lifting load. The flat ledges and 0.82 mm overlap stay the same. The two centre springs may feel stiffer on this lower lid. [Issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2) tracks how well the printed locks resist lifting and squeezing. The thicker band above the vents and the guide supports reduce flex locally while leaving room for the switch pads and the four-hole insert. Port positions, seam height and footprint are unchanged from R4.
+Recesses at the four hook roots recover 0.60 mm of flex length and leave 1.20 mm of roof. The distance from the end of the root taper to the bearing face is 10.1 mm, down from 10.5 mm on R4.1. Each spring leaf tapers from 1.66 mm at the root to 1.20 mm near the shoulder. The thinner leaves should take less force to release, but they may also flex out of engagement more easily under a lifting load. The flat ledges and 0.82 mm overlap stay the same. The two centre springs may feel stiffer on this lower lid. Check both hook pairs for lift and squeeze resistance on your print. The thicker band above the vents and the guide supports reduce flex locally while leaving room for the switch pads and the four-hole insert. Port positions, seam height and footprint are unchanged from R4.
 
 ## Insert, intake and cables
 
@@ -71,6 +73,8 @@ Recesses at the four hook roots recover 0.60 mm of flex length and leave 1.20 mm
 **Check the first 2 mm behind the plug tip before printing.** The [fit checks](Source/check_fit.py) pass rounded slim plug bodies of 16 × 6.6 mm for HDMI, 13.9 × 6.9 mm for single USB-A, 13.7 × 6.8 mm per stacked USB-A, 16.8 × 13.4 mm for Ethernet and 10.6 × 5.2 mm for USB-C. The larger flat shoulders used for R3 do hit these tighter openings. The same cable can work if its narrow neck reaches through the wall. See the [port views and gauge sizes](Build_guide.pdf#page=4).
 
 ## DC cable exit
+
+> **Two-post version** — Follow the [closed-hex saddle instructions](Twin_saddle.md#fit-the-saddle) instead of the single-post steps below.
 
 For the **standard R4.2 or R4.3 tray**, use the printed saddle and one **2.5 mm nylon cable tie** around the heat-shrunk pair. The saddle rests on the insert. Its tab fits the small slot under USB-C and its ring surrounds the corner post. A straight pull bears on the tray wall. Leave slack at the board connector and keep the sleeve clear of the USB-C socket. See [page 5](Build_guide.pdf#page=5).
 
@@ -109,7 +113,7 @@ Try this first with an empty tray, then repeat with the board installed. Keep po
 3. To open the lid, remove the case from the grid and unplug cables. Start at the USB end. Push a thin, blunt plastic pick straight into a short horizontal slot just below the seam. Press only until the hook clears, then gently lift that corner. Stop if a hook binds or shows white stress marks. A thin plastic shim at the seam can keep it from catching again.
 4. Release the opposite USB-end hook, then the two nearer Ethernet. Lift the lid evenly past the centre springs. If it resists, recheck the four slots. Prying at a seam notch alone can damage a locked hook.
 
-Use firm, steady pressure and check that each hook springs back when you remove the pick. Never force a stuck hook. Inspect the roots of all four hooks and both centre springs. Stop immediately if any bind, crack, turn white or fail to return. If the first cycle goes smoothly, inspect all six roots again after 5–10 opening and closing cycles. Please report the result in [issue #2](https://github.com/vpsman/lattepanda-iota-case/issues/2) with the tray version, affected edge, PETG brand, nozzle temperature and print orientation. Include how many cycles you tried and whether each pair resisted lifting, released easily with the pick and returned fully.
+Use firm, steady pressure and check that each hook springs back when you remove the pick. Never force a stuck hook. Inspect the roots of all four hooks and both centre springs. Stop immediately if any bind, crack, turn white or fail to return. If the first cycle goes smoothly, inspect all six roots again after 5–10 opening and closing cycles. If the lid comes loose, [report the fit](https://github.com/vpsman/lattepanda-iota-case/issues/new) with the tray version, affected edge, PETG brand, nozzle temperature and print orientation. Include how many cycles you tried and whether each pair resisted lifting, released easily with the pick and returned fully.
 
 ## Rebuild the design
 
@@ -126,7 +130,7 @@ python Source/check_fit.py
 
 Finish the rebuild by slicing the regenerated project in Bambu Studio and [checking the toolpaths](#check-a-bambu-studio-slice). Run the slice check after each re-slice of a lid, including a separate spare if you build one.
 
-- [sweep.py](Source/sweep.py) generates seven unique solids. The standard tray job includes the saddle. For a partial rebuild, pass one or more of `Tray`, `Lid`, `Grid` and `Expansion`. The expansion job includes both spacer sizes. STEP uses assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expanded assembly. STL uses print coordinates.
+- [sweep.py](Source/sweep.py) generates seven unique solids. The standard tray job includes the single-post saddle. For the optional eighth solid and matching three-plate project, follow the [two-post rebuild steps](Twin_saddle.md#rebuild). For a partial rebuild, pass one or more of `Tray`, `Lid`, `Grid` and `Expansion`. The expansion job includes both spacer sizes. STEP uses assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expanded assembly. STL uses print coordinates.
 - [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --lid-only` for a centred spare lid if you already have an R4.1, R4.2 or R4.3 tray. Review the plates and slice again after edits.
 - [Source/snaps](Source/snaps/) contains the two matching 6.8 mm input meshes and their OpenSCAD source. The Python build uses those meshes directly. See [credits and dependencies](CREDITS.md) for source details.
 
