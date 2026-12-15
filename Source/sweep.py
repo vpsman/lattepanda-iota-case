@@ -153,11 +153,16 @@ def dc_exit(rise):
 
 # Standard tray only. A floor-level key under the cable seat prevents the
 # saddle lifting. The post surrounds the original screw without changing its stack.
-def dc_saddle():
+def dc_saddle(*, twin=False):
     # Printed flat, in assembly coordinates. Floor key prints on the bed.
-    foot = box(40.15, 27.65, 8.7, 16.84, FLOOR, 3.0, 1.25)
-    key = box(44.70, DC_Y, 1.60, 5.0, FLOOR, 2.0, 0.26)
-    # Slender neck around the post at the wall, full bearing on the inward side.
+    if twin:
+        # Join the short cable foot to the USB-C collar.
+        foot = box(40.15, 23.79, 8.7, 9.12, FLOOR, COLLAR_H, 1.25)
+    else:
+        foot = box(40.15, 27.65, 8.7, 16.84, FLOOR, 3.0, 1.25)
+    # The two-post saddle takes up more play in the same 5.6 x 2.4 slot.
+    key = box(44.70, DC_Y, 1.60, 5.26 if twin else 5.0, FLOOR, 2.2 if twin else 2.0, 0.26)
+    # Keep the original cable and tie positions for both variants.
     deck = box(40.30, DC_Y, 8.2, 6.0, FLOOR, 9.2, 0.80)
     deck = c.Workplane(obj=deck).faces(">Z").edges().fillet(0.7).val()
     solid = join(foot, [deck, key])
@@ -171,7 +176,61 @@ def dc_saddle():
         .fillet(0.45)
         .val()
     )
-    return cut(solid, [tunnel, cyl(40.5, 31.5, 3.50, 1.8, 12)])
+    if not twin:
+        return cut(solid, [tunnel, cyl(40.5, 31.5, 3.50, 1.8, 12)])
+
+    # The low web runs on top of the existing insert, under the ports.
+    # Both standoffs still bear directly on the insert through open bores.
+    edge = [
+        (-29.0, 3.45),
+        (-27, 3.45),
+        (-23, WEB_W / 2),
+        (15, WEB_W / 2),
+        (19.25, 3.45),
+        (21, 3.45),
+    ]
+    web = poly(
+        [(POST_X + w, y) for y, w in edge] + [(POST_X - w, y) for y, w in reversed(edge)],
+        FLOOR,
+        WEB_H,
+    )
+    body = join(solid, [web] + [post_blank(y) for y in POST_Y])
+    return cut(body, [tunnel] + [post_socket(y) for y in POST_Y])
+
+
+POST_X = 40.5
+POST_Y = (-31.5, 31.5)
+POST_AF = 4.76  # Estimated from a 2.75 mm side on a regular hexagon.
+SOCKET_AF = 4.90
+COLLAR_H = 3.0
+WEB_W, WEB_H = 4.5, 1.6
+
+
+def hex_wire(y, across, z):
+    """Keep two flats parallel to the port wall and point the corners along Y."""
+    r = across / m.sqrt(3)
+    return c.Wire.makePolygon(
+        [(POST_X + r * m.sin(i * m.pi / 3), y + r * m.cos(i * m.pi / 3), z)
+         for i in range(6)], close=True
+    )
+
+
+def post_hex(y, across, z, height):
+    return c.Solid.extrudeLinear(hex_wire(y, across, z), [], (0, 0, height))
+
+
+def post_blank(y):
+    return box(POST_X, y, 7.4, 9.0, FLOOR, COLLAR_H, 1.8)
+
+
+def post_socket(y):
+    """Closed hex through-hole with entry bevel and first-layer relief."""
+    return c.Solid.makeLoft(
+        [hex_wire(y, SOCKET_AF + 2 * relief, FLOOR + z)
+         for z, relief in ((-0.1, 0.3), (0.2, 0), (COLLAR_H - 0.4, 0),
+                           (COLLAR_H + 0.1, 0.5))],
+        ruled=True,
+    )
 
 
 def jack_bore(rise=0):
@@ -882,20 +941,26 @@ def save(out, name, solid, z_shift=0, flip=False):
 def main():
     parser = argparse.ArgumentParser(description="Build Vane 10 STEP and STL files.")
     parser.add_argument(
-        "parts", nargs="*", metavar="PART", help="Tray, Lid, Grid or Expansion (default: all)"
+        "parts",
+        nargs="*",
+        metavar="PART",
+        help="Tray, Lid, Grid, Expansion or Twin (default: standard set)",
     )
     parser.add_argument(
         "--out", type=Path, default=ROOT / "build", help="Output directory (default: build)"
     )
     args = parser.parse_args()
     available = ("Tray", "Lid", "Grid", "Expansion")
+    choices = (*available, "Twin")
     for part in args.parts:
-        if part not in available:
-            parser.error(f"Unknown part {part!r}. Choose from {', '.join(available)}.")
+        if part not in choices:
+            parser.error(f"Unknown part {part!r}. Choose from {', '.join(choices)}.")
     for folder in ("Print", "CAD"):
         (args.out / folder).mkdir(parents=True, exist_ok=True)
     for part in args.parts or available:
-        if part == "Lid":
+        if part == "Twin":
+            save(args.out, "05_Twin", dc_saddle(twin=True), -FLOOR)
+        elif part == "Lid":
             save(args.out, "02_Sweep", lid(), TOP, True)
         elif part == "Tray":
             save(args.out, "01_Tray", lower_shell())
