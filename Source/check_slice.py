@@ -11,7 +11,7 @@ from shapely.geometry import LineString, MultiLineString, Point
 HOOK_X = (61, 106)
 
 
-def extrusions(path):
+def extrusions(path, first=7, last=48):
     """Read absolute XY, relative E and linear extrusions from the stock project."""
     x = y = z = 0.0
     layers = defaultdict(list)
@@ -19,22 +19,22 @@ def extrusions(path):
         for line in stream:
             if line.startswith("; Z_HEIGHT:"):
                 z = float(line.split(":")[1])
-                if z > 9.6:
+                if z > last / 5:
                     break
             if not line.startswith(("G0 ", "G1 ", "G2 ", "G3 ")):
                 continue
             fields = re.findall(r"([XYE])([-+.0-9]+)", line.partition(";")[0])
             move = {key: float(value) for key, value in fields}
             end = (move.get("X", x), move.get("Y", y))
-            if z >= 1.4 and move.get("E", 0) > 0:
+            if z >= first / 5 and move.get("E", 0) > 0:
                 if line.startswith(("G2 ", "G3 ")):
                     raise ValueError("Slice with arc fitting disabled")
                 if end != (x, y):
                     layers[z].append(((x, y), end))
             x, y = end
-    # Check the three relief layers and all 39 stem layers through the seam.
-    assert sorted(layers) == [n / 5 for n in range(7, 49)], (
-        "Expected 1.4–9.6 mm in 0.2 mm steps"
+    # Default range covers three lid relief layers and 39 stem layers.
+    assert sorted(layers) == [n / 5 for n in range(first, last + 1)], (
+        f"Expected {first/5}–{last/5} mm in 0.2 mm steps"
     )
     return layers
 

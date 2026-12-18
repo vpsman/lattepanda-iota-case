@@ -11,7 +11,7 @@ Open the 3MF as a project in Bambu Studio. It uses the A1 mini with a 0.4 mm noz
 | Plate | Contents | Estimate | PETG |
 | --- | --- | ---: | ---: |
 | 1 | Standard tray, R4.3 lid and closed-hex saddle | 3 h 50 min | 29.84 g |
-| 2 | Standard openGrid insert | 2 h 18 min | 20.15 g |
+| 2 | [openGrid Full insert, 6.8 mm lower snaps](README.md#hook-first-insert) | 2 h 20 min | 20.71 g |
 | 3 | Optional DFR1250 tray and four spacers | 3 h 01 min | 21.42 g |
 
 For an existing standard build, print just the saddle. Disable the tray and lid on plate 1 or use the saddle-only project (19 minutes, 1.33 g). Keep the web flat on the bed and the cable seat up. Leave supports off.
