@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from grid_flex import Case, Push, grillage, solve, SPRING, CREST, LIP
+from grid_flex import TRAY_GAP, Case, Push, grillage, solve, SPRING, CREST, LIP
 from grid_rim import ROOT, Footprint, faces, weights
 
 
@@ -45,7 +45,7 @@ def trials():
     yield Trial("braced", support="adjacent")
     yield Trial("stiff_transfer", stiffness=80.)
     yield Trial("extra_stroke", stop=1.)
-    yield Trial("obstruction_control", obstruction=2.1)
+    yield Trial("obstruction_control", obstruction=3.9)
 
 
 def variations():
@@ -76,7 +76,7 @@ def result(job):
     # Opposite corners warp in opposite directions, tapering to zero
     # at the upper pivot. Keep the pressure input unchanged between runs.
     warp = trial.warp*(42-rim[:, 0])/84*rim[:, 1]/39
-    f = Footprint(pad, rim, matrices[off], 1.2-warp, trial.stiffness, trial.obstruction)
+    f = Footprint(pad, rim, matrices[off], TRAY_GAP-warp, trial.stiffness, trial.obstruction)
 
     def simulate(plate):
         return solve(model, case, trial.stop, step, footprint=plate, push_at=trial.push)

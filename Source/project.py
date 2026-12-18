@@ -1,10 +1,11 @@
-"""Repack the three plates using the editable Bambu project as the settings template.
+"""Repack both plates using the editable Bambu project as the settings template.
 
-Run sweep.py first. Preserve the two insert overrides and write a new file
+Run sweep.py first. Preserve the mount print settings and write a new file
 under build/. The project stays editable and contains no G-code.
 """
 
 import io
+import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -17,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "Bambu_Studio" / "IOTA_Case_A1_mini.3mf"
 BUILD = ROOT / "build"
 BED = 180
-# Plate origins in the saved three-plate A1 mini workspace.
-ORIGINS = [(0, 0), (216, 0), (0, -216)]
+# Plate origins in the saved two-plate A1 mini workspace.
+ORIGINS = [(0, 0), (216, 0)]
 CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 PROD = "http://schemas.microsoft.com/3dmanufacturing/production/2015/06"
 ET.register_namespace("", CORE)
@@ -76,25 +77,33 @@ def draw_part(image, mesh):
 
 PLATES = (
     ("Case + two-post DC saddle", ("01_Tray.stl", "02_Sweep.stl", "05_Twin.stl")),
-    ("Straight entry - choose one insert", ("03_Grid_Straight.stl",)),
-    ("Hook first - choose one insert", ("03_Grid.stl",)),
+    ("openGrid Full - one-piece insert", ("03_Grid.stl",)),
 )
 
 
 def main():
     with ZipFile(TEMPLATE) as template:
         data = {name: template.read(name) for name in template.namelist()}
+    process = json.loads(data["Metadata/project_settings.config"])
+    process["process_notes"] = (
+        "Print both plates for a new build. For a replacement mount, print the insert "
+        "on plate 2. Hook the Ethernet end first, then press in the USB end. "
+        "Keep solid aligned infill and zero skin layers together on the case."
+    )
+    for key in ("wipe_tower_x", "wipe_tower_y"):
+        process[key] = process[key][:len(PLATES)]
+    data["Metadata/project_settings.config"] = json.dumps(process, indent=4).encode()
     model = ET.fromstring(data["3D/3dmodel.model"])
     settings = ET.fromstring(data["Metadata/model_settings.config"])
     description = (
         "Plate 1 contains the tray, Sweep lid and two-post DC saddle. Test the 4.90 mm "
-        "hex sockets on both posts by hand. Choose ONE openGrid Full insert. "
-        "Plate 2 presses straight in. Plate 3 hooks in at the top first. "
-        "Point the arrow and cooler exhaust towards Ethernet. "
-        "Adapted from mitufy https://github.com/mitufy/opengrid-projects "
-        "under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ "
-        "for openGrid by David D. Modified upper catches and raised pads with "
-        "standard 6.8 mm symmetric lower snaps."
+        "hex sockets on both posts by hand. Plate 2 contains one removable insert. "
+        "Point the arrow towards Ethernet. Hook both directional snaps at the top "
+        "before pressing in the lower pair. "
+        "Full 6.8 mm directional upper and symmetric lower snaps by mitufy "
+        "https://github.com/mitufy/opengrid-projects under CC BY 4.0 "
+        "https://creativecommons.org/licenses/by/4.0/ for openGrid by David D. "
+        "Complete text-free profiles joined to 3 mm pads."
     )
     for name in ("Description", "ProfileDescription"):
         model.find(f"{{*}}metadata[@name='{name}']").text = description
@@ -103,8 +112,7 @@ def main():
     names = {
         "01_Tray.stl": "Standard tray",
         "02_Sweep.stl": "Sweep lid - 27 mm hub",
-        "03_Grid_Straight.stl": "Straight entry - openGrid Full",
-        "03_Grid.stl": "Hook first - openGrid Full",
+        "03_Grid.stl": "openGrid Full - directional top and symmetric bottom",
         "05_Twin.stl": "Two-post DC saddle - 4.90 mm closed hex",
     }
     layout = zip(settings.findall("plate"), ORIGINS, PLATES, strict=True)

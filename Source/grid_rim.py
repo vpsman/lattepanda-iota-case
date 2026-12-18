@@ -13,7 +13,7 @@ import numpy as np
 import shapely as sh
 import trimesh as tm
 
-from grid_flex import Case, grillage, solve
+from grid_flex import D, TRAY_GAP, Case, grillage, solve
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,8 +85,8 @@ def faces(spacing):
     land = rib_land()
     tray = tm.load(ROOT / "Print/01_Tray.stl")
     full = tm.load(ROOT / "Print/03_Grid.stl")
-    assert np.isclose(full.bounds[1,2], 10.4)
-    return sample(plane(tray,0), land, spacing), sample(plane(full,3.6), land, spacing)
+    assert np.isclose(full.bounds[1,2], 2.4 + TRAY_GAP + D)
+    return sample(plane(tray,0), land, spacing), sample(plane(full, 2.4 + TRAY_GAP), land, spacing)
 
 
 def run(model, case, footprint, step, stop=.5):
@@ -133,9 +133,9 @@ def main():
             matrix = weights(np.vstack((pad,rim)), model[1], offset)
             trials = product((40.,np.inf), (99,2,1.5,1,.5,0), (0.,))
             if args.obstruction:
-                trials = product((40.,), (0,1), (0.,1.2,1.5,1.8,2.1,2.4))
+                trials = product((40.,), (0,1), (0.,2.7,3.,3.3,3.6,3.9))
             for stiffness, gap, proud in trials:
-                f = Footprint(pad,rim,matrix,1.2,stiffness,proud)
+                f = Footprint(pad,rim,matrix,TRAY_GAP,stiffness,proud)
                 row = run(model,Case(offset=offset,gap=gap),f,args.step)
                 if writer is None:
                     writer = csv.DictWriter(stream, fieldnames=row)

@@ -14,12 +14,10 @@ The three library files in [Source/snaps/lib](Source/snaps/lib/) match upstream 
 
 The [OpenSCAD wrapper](Source/snaps/snap.scad) generates the directional and symmetric 6.8 mm source profiles without face text. The meshes are tessellated and cleaned.
 
-For the [hook-first insert](Print/03_Grid.stl), the [case generator](Source/sweep.py) sets the upper directional hook face back by 0.14 mm and adds a sloped heel and lateral guide. Both lower snaps use the complete Full symmetric input mesh, including all four springs and the removal notch. The profiles are joined to the insert on 1.2 mm pads. This geometry appears in the [STEP](CAD/03_Grid.step) and on plate 3 of the [case project](Bambu_Studio/IOTA_Case_A1_mini.3mf).
-
-The [straight-entry insert](Print/03_Grid_Straight.stl), its [STEP model](CAD/03_Grid_Straight.step) and plate 2 of the same project use the same CC BY 4.0 symmetric source. Each upper catch retains one spring face and its anchors with a new spine, tapered heel and side guide. Both lower snaps use the complete symmetric profile. Both rows sit on 2 mm pads.
+The [case generator](Source/sweep.py) joins two complete 6.8 mm directional profiles at the top and two complete 6.8 mm symmetric profiles below to integral 3 mm pads. It only rotates and places the snap profiles. The arrow and recessed web belong to the insert. The same geometry appears in the [STL](Print/03_Grid.stl), [STEP](CAD/03_Grid.step) and plate 2 of the [case project](Bambu_Studio/IOTA_Case_A1_mini.3mf).
 
 The four-cell fit gauge uses [openGrid cell dimensions documented by morganp](https://github.com/morganp/OpenSCAD_opengrid#the-interface-in-numbers).
 
 To edit the individual profiles, use OpenSCAD with [BOSL2](https://github.com/BelfrySCAD/BOSL2) on its library path. Set `hook=true` or `hook=false` in the wrapper. Keep the 6.8 mm height. Check that each exported mesh is watertight before replacing the corresponding input in `Source/snaps/`. The Python build works with the included meshes without OpenSCAD.
 
-The [MIT licence](LICENSE) covers the original case design, code and documentation. When sharing either insert or a project containing it, keep the CC BY 4.0 attribution and description of changes above with the openGrid material.
+The [MIT licence](LICENSE) covers the original case design, code and documentation. When sharing the insert or a project containing it, keep the CC BY 4.0 attribution and description of changes above with the openGrid material.

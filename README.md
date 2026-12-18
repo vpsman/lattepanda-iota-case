@@ -9,22 +9,20 @@ A single-colour PETG enclosure for the **LattePanda IOTA with the FIT1027 active
   <img src="Views/Controls.png" width="52%" alt="Right edge with reset above power and engraved symbols on the lid">
 </p>
 
-The case measures **91.2 × 79 × 34.4 mm**. Both inserts fit the same tray and lid. The end views show the reference connectors and cooler.
+The case measures **91.2 × 79 × 34.4 mm**. The one-piece removable insert spaces the tray **3 mm** off the panel. The mounted lid sits **37.4 mm from the grid face**. The end views show the reference connectors and cooler.
 
 ## Choose your plates
 
-Open [IOTA_Case_A1_mini.3mf](Bambu_Studio/IOTA_Case_A1_mini.3mf) **as a project** in Bambu Studio. Print **plate 1** and **one insert**. Use **Slice plate** and **Print plate** for each. The insert forms part of the floor and supports the standoffs, even on a bench.
+Open [IOTA_Case_A1_mini.3mf](Bambu_Studio/IOTA_Case_A1_mini.3mf) **as a project** in Bambu Studio. Print **both plates** for a new build. Use **Slice plate** and **Print plate** for each. The insert forms part of the floor and supports the standoffs, even on a bench.
 
 | Plate | Contents | Estimated time | PETG |
 | --- | --- | ---: | ---: |
 | 1 | Tray open side up, [two-post DC saddle](Twin_saddle.md) flat and lid grille down | 3 h 50 min | 29.84 g |
-| 2 | [Straight-entry insert](#straight-entry-insert), snaps up | 2 h 32 min | 22.39 g |
-| 3 | [Hook-first insert](#hook-first-insert), snaps up | 2 h 20 min | 20.71 g |
+| 2 | [One-piece openGrid Full insert](#test-the-opengrid-insert), snaps up | 2 h 46 min | 24.64 g |
 
-- **Straight entry** — Press all four catches straight in. The lid sits 36.4 mm above the grid face.
-- **Hook first** — Hook the top, then swing in the bottom. The lid sits 35.6 mm above the grid face.
-- **Existing insert** — Reuse a compatible four-hole insert and skip plates 2 and 3.
-- **Individual parts** — Disable any objects you do not need on plate 1. Leave the others in their saved positions. Only print the saddle if routing a DC lead below USB-C.
+**Replacing an earlier insert?** Print just plate 2 and [swap the insert](#swap-the-insert). Keep the existing tray, lid, saddle and hardware.
+
+For individual parts, disable objects you do not need and leave the others in their saved positions. Only print the saddle if routing a DC lead below USB-C.
 
 ## Hardware
 
@@ -45,7 +43,7 @@ The project targets a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bambu PETG
 | Case walls | Classic, 3 loops, 0.45 mm inner and outer lines |
 | Speeds | 22 mm/s on layer one, 25 mm/s outer walls, 30 mm/s inner walls and fill |
 | Case fill | 100% aligned rectilinear at 0° with zero separate top and bottom shell layers |
-| Insert override | 25% grid fill, 5 top and 3 bottom layers, 0.42 mm outer lines |
+| Plate 2 override | 25% grid fill, 5 top and 3 bottom layers, 0.42 mm outer lines |
 | Adhesion | No supports or brims |
 
 **Keep 100% fill and zero separate shell layers together on the case.** They produce four aligned solid layers across the 0.8 mm face. The engraved areas keep 1 mm of stock before engraving. Broad side panels are 0.86 mm thick. The 1.4 mm grille is integral to the lid. Expect a frosted finish on the bed-facing surface.
@@ -56,7 +54,7 @@ The project targets a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bambu PETG
 - **Lid clearance** — The 1.4 mm grille sits 0.95 mm above the FIT1027 intake rim and 1.55 mm above the modelled fan. The closest fixed step has 0.55 mm clearance. These are nominal CAD values with the standard hardware. Check that the lid seats freely without bowing or touching the cooler before applying power.
 - **Flat ends** — The 0.9 mm end walls leave 0.50 mm of clearance at each end of the insert. The seam runs 24.8 mm above the back, leaving a 9.6 mm lid. The tray surrounds every port.
 - **Port fit** — USB-A, HDMI, Ethernet and USB-C sit about 1.6–1.7 mm behind the exterior. Each window flares by 0.08 mm per edge. The HDMI divider is 4.84 mm wide at the mouth. The microSD and USB-C ports have separate openings. Leave the thin bridge above stacked USB intact. The relief behind it lets the board tilt past the rim.
-- **Audio** — The 3.5 mm socket has a 5 mm outer barrel in the [reference model](CREDITS.md#lattepanda). It projects about 0.4 mm through a circular opening. Both trays have a 6.0 mm hole centred 0.05 mm above the barrel axis. The stepped opening model gives about 0.27 mm minimum clearance when you guide the jack just below centre and about 0.16 mm with no downward guidance. Print sag can reduce either margin.
+- **Audio** — The 3.5 mm socket has a 5 mm outer barrel in the [reference model](CREDITS.md#lattepanda). It projects about 0.4 mm through a circular opening. The tray has a 6.0 mm hole centred 0.05 mm above the barrel axis. The stepped opening model gives about 0.27 mm minimum clearance when you guide the jack just below centre and about 0.16 mm with no downward guidance. Print sag can reduce either margin.
 
 <p>
   <img src="Views/Ports.png" width="49%" alt="Lower end with HDMI, single USB-A and stacked USB-A from left to right">
@@ -75,36 +73,22 @@ Seat the insert, thread a 2.5 mm nylon tie through the saddle and slide the tab 
 
 ## Test the openGrid insert
 
-Disconnect power. Seat the insert from inside the empty tray, snaps through the floor and arrow towards Ethernet. Check that the flange sits flat, both side catches return and all four holes line up. Test the mount, remove it, then repeat with the posts fitted. Keep the case off the wall if any corner releases.
+The [removable insert](Print/03_Grid.stl) has two stock **directional snaps at the Ethernet end** and two stock **symmetric snaps at the USB end**. All four reach 6.8 mm into the grid. The raised pads and the web between them print as part of the insert. See [page 6 of the illustrated guide](Build_guide.pdf#page=6).
 
-See [page 6 of the illustrated guide](Build_guide.pdf#page=6) to identify the two mounting methods. Both inserts have a 2.4 mm plate and two Full symmetric lower snaps with four spring slots and a removal notch on each. Each side clip deflects 0.46 mm when seated and needs another 0.66 mm of inward movement to clear the lip. The four screws clamp the corners.
+1. Disconnect power. Check for strands across the spring slots. Seat the insert from inside the empty tray, snaps through the floor and arrow towards Ethernet. Check that the flange sits flat, both side clips return and all four holes line up.
+2. On a vertical **6.8 mm Full** grid, use two adjacent columns and leave **one empty row** between snap rows (28 mm across, 56 mm vertically). If the panel can bow, brace it beside the two lower cells without covering their openings.
+3. Hold Ethernet up and the USB end tilted out about **20°**. Bring both upper snaps into the grid together and hook them under the upper lips. Let the case rise slightly as you swing the USB end towards the panel.
+4. Keep the case square to the rows. **Ease off the upward pressure as the lower tips enter.** Let the case settle while pressing evenly over both lower snaps. Keep pressure off the fan grille. Back off and realign if a corner catches.
+5. Remove any temporary supports. Check that both pads sit flat and the case rim stays clear. Support the tray and gently test each corner separately. Stop if a corner releases, the tray rocks or the plastic whitens. Repeat with the posts fitted and again with the assembled case.
+6. To remove, disconnect the cables, support the case and ease both lower snaps free. Tilt the USB end out, then lower the case to release the upper hooks.
 
-### Straight-entry insert
-
-The two upper catches each have a single flexible retaining face. Both rows stand on 2 mm pads. [CAD and flex checks](Grid_flex.md#straight-entry-insert) cover alignment and panel movement. Holding strength still needs a physical test.
-
-1. Hold Ethernet up with the case parallel to the panel. Line up all four tips with the grid and keep the case edges square to the rows. A slight twist can bind the bottom pair even after the tips enter.
-2. Press evenly over both rows, straight towards the panel. Keep pressure off the fan grille. If the panel bows away, support it beside the lower pair if accessible. If one corner stops, back off and realign all four tips before pressing again.
-3. Support the case and check that all four corners hold before letting it carry weight. To remove it, support both ends and ease them straight out together.
-
-### Hook-first insert
-
-Look for two cross-shaped upper hooks. Both rows reach 6.8 mm into the grid. The upper hooks have a sloping heel, side guide and 0.14 mm of relief for the upward slide. The 1.2 mm pads space the tray off the grid. Two recessed ribs stiffen the span between rows.
-
-1. Hold Ethernet up. On a grid mounted on spacers, try cells near a support or brace the panel from behind if accessible. Hold the USB edge about **16 mm away from the grid** (about 10°). Keep the lower pair clear while you insert both upper hooks just below their final position.
-2. Slide the case upwards about **1 mm** to catch both upper lips. Guide the USB edge in until the lower tips enter. **Ease off the upward pressure** while supporting the weight. Let the case settle slightly as you press straight towards the grid over both lower snaps. If it stops, back off and realign. Avoid forcing it.
-3. Release the pressure while supporting the case. Gently tug each corner separately. Both upper hooks and both lower snaps must hold without rocking or stress marks. Repeat after fitting the posts. Keep the case off the wall if any corner releases.
-4. For removal, support the case, release the lower pair, tilt the USB edge out, then slide down to disengage the upper hooks.
-
-If the lower snaps miss, test the empty tray in the same four cells as the bare insert. If the grid can bow, temporarily support it beside both lower snaps and repeat. Keep the openings clear and remove the supports before testing retention. On solid backing, try pressing directly on the insert from inside the empty tray above the lower pair. See the [flex and flush-wall tests](Grid_flex.md).
-
-At 10° of tilt the lower tips clear a flat panel by **3.17 mm** while the upper hooks slide into place. At 6° the lower tips reach the grid too soon. The CAD checks sample entry, seating and withdrawal with parallel rows offset by 1.2 mm in either direction. A lower row that stays 2 mm closer to the case can bind during the swing. If the panel bows, support it near the lower row or move to cells closer to a mount. These checks do not predict spring force, allowable flex or fatigue life. Test the empty tray on the mounted panel first.
+If the bare insert seats but the tray misses, compare them in the same four cells. Check for panel bow and high spots behind the grid. The tips have zero nominal clearance behind the panel. The [fit and flex checks](Grid_flex.md) show at least 1.31 mm of case clearance during the modelled swing. The snaps still need to flex. Physical engagement and retention require a test on your print.
 
 ### Swap the insert
 
 1. Disconnect power and external cables. Take the case off the grid and [release the lid](#check-the-lid-fit). Undo the board fasteners. Lift the USB end first, disconnect the internal leads as you lift and ease the jack out of its opening.
 2. Remove the four countersunk screws from underneath and lift out the standoffs. Free the DC saddle if fitted. Keep the hardware in order. Press both side clips inward and lift the insert out from inside the tray.
-3. Seat the chosen insert from inside, arrow towards Ethernet. Check that both clips return, the plate sits flat and all four holes line up. Check the fit on the grid with the empty tray, then [refit the hardware, board and lid](#assemble-and-mount) and repeat the button, lid and fan checks.
+3. Seat the new insert from inside, arrow towards Ethernet. Check that both clips return, the plate sits flat and all four holes line up. Check the fit on the grid with the empty tray, then [refit the hardware, board and lid](#assemble-and-mount) and repeat the button, lid and fan checks.
 
 ## Assemble and mount
 
@@ -112,7 +96,7 @@ At 10° of tilt the lower tips clear a flat panel by **3.17 mm** while the upper
 2. For internal DC power, [fit the saddle](#dc-cable-exit) before fitting the posts. Start four M3 × 6 mm countersunk screws from below into the 18 mm standoffs. Check that all four posts rest on the insert and tighten evenly by hand.
 3. With all four posts in place, connect the fan and any internal DC lead. Point the fins towards Ethernet. Raise the USB end about 16°, guide the jack just below the centre of its hole and gently lower the USB end while guiding the board towards Ethernet. If the jack catches, withdraw the board and check the upper edge of the round opening for sag. Lightly remove any stray plastic with the electronics out. Never force the tilt. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
 4. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
-5. Align the lid exhaust with Ethernet. [Repeat the lid tests with the board installed](#check-the-lid-fit), repeat the button check and verify fan clearance. Follow the mounting steps for the [straight-entry insert](#straight-entry-insert) or [hook-first insert](#hook-first-insert) and support the tray during removal.
+5. Align the lid exhaust with Ethernet. [Repeat the lid tests with the board installed](#check-the-lid-fit), repeat the button check and verify fan clearance. Follow the [mounting steps](#test-the-opengrid-insert) and support the tray during removal.
 
 **Screw heads** — The 90° countersinks have 6.2 mm mouths. Ideal 5.4–6.0 mm heads sit 0.40–0.10 mm below the surface. Real screw rims vary. Tighten evenly by hand and check that the ears clamp before the screws bottom out. Stop if the plastic whitens or a head stands proud.
 
@@ -131,7 +115,7 @@ Use firm, steady pressure and check that each hook springs back when you remove 
 
 ## Rebuild the design
 
-From the repository root, use Python 3.13 to generate all five parts and the editable 3MF in `build/`.
+From the repository root, use Python 3.13 to generate all four parts and the editable 3MF in `build/`.
 
 ```sh
 python3 -m venv .venv
@@ -141,24 +125,23 @@ python Source/sweep.py
 python Source/project.py
 python Source/check_project.py
 python Source/check_fit.py
-python Source/check_straight.py
 python Source/check_twin.py
 ```
 
-[sweep.py](Source/sweep.py) accepts individual part names `Tray`, `Lid`, `Grid`, `Straight` and `Twin`. STEP files use assembly coordinates with +X towards Ethernet. STLs use print coordinates.
+[sweep.py](Source/sweep.py) accepts individual part names `Tray`, `Lid`, `Grid` and `Twin`. The `Grid` job makes just the removable insert. STEP files use assembly coordinates with +X towards Ethernet. STLs use print coordinates.
 
 [project.py](Source/project.py) uses the supplied 3MF as its settings and placement template, checks the bed layout and refreshes all meshes and thumbnails. [check_project.py](Source/check_project.py) checks the published project against the supplied STLs. When publishing changes, update the project, STLs and STEP models together. See [credits and dependencies](CREDITS.md) for the snap meshes and [grid fit tests](Grid_flex.md) for the simulation commands.
 
 ### Check a Bambu Studio slice
 
-Slice all three plates with the saved placement and settings. Export plain G-code, then run the following checks.
+Slice both plates with the saved placement and settings. Export plain G-code, then run the following checks.
 
 ```sh
 python Source/check_slice.py path/to/plate_1.gcode
-python Source/check_straight.py --gcode path/to/plate_2.gcode
+python Source/check_grid_slice.py path/to/plate_2.gcode
 ```
 
-The lid check probes all four hook slots. The straight-entry check verifies the pad outline and lower snap crest before probing both side clips and all ten spring slots. Check for stringing and test retention on the printed parts.
+The lid check probes all four hook slots. The mount check probes the side clips, pads, directional hooks and all 14 snap spring slots. Check for stringing and test retention on the printed parts.
 
 ## Licence
 

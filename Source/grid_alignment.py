@@ -1,4 +1,4 @@
-"""Necessary clearance at the rigid shoulders of both Full lower snaps.
+"""Contact at the directional pair and clearance at the lower shoulders.
 
 The upper row follows the hook-first pivot. Allow any vertical translation
 at each tilt. An empty interval rules out that rigid pose even with free
@@ -57,11 +57,62 @@ def limits(tilt, yaw=0., extra=0.):
     return bounds
 
 
+def slide_at(tilt):
+    """Sample path in mm, allowing the case to rise then settle as it rolls in."""
+    return np.interp(tilt, [0, 4, 6, 14, 14.5, 20], [0, .2, .2, .5, .5, 0])
+
+
+def upper_contact():
+    """Measure interference of the complete directional snap with a nominal cell.
+
+    At each depth the aperture is an octagon. Check every mesh vertex and
+    edge crossing a change of slope, since each limit is linear in between.
+    Report transverse overlap at that depth, not a spring displacement.
+    """
+    mesh = tm.load(ROOT / "Source/snaps/directional.stl")
+    x, y, z = mesh.vertices.T
+    pivot = PIVOT - 28
+    local = np.column_stack((y - pivot, -x, DEPTH - z))
+    depths = np.array([0, .4, 1.4, 2.4, 4.4, 5.4, 6.4, DEPTH])
+    edges = mesh.edges_unique
+
+    def overlap(angle, slide):
+        s, c = np.sin(np.radians(angle)), np.cos(np.radians(angle))
+        points = local @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+        points[:, 0] += pivot + slide
+        assert points[:, 2].max() <= DEPTH + 1e-5
+        a, b = points[edges].transpose(1, 0, 2)
+        samples = [points[points[:, 2] >= 0]]
+        for cut in depths:
+            crosses = (a[:, 2]-cut)*(b[:, 2]-cut) < 0
+            start = a[crosses]
+            diff = b[crosses] - start
+            samples.append(start + diff*((cut-start[:, 2])/diff[:, 2])[:, None])
+        u, v, depth = np.vstack(samples).T
+        d = np.minimum(depth, DEPTH-depth)
+        flat = np.interp(d, [0, .4, 1.4, 2.4], [12.9, 12.5, 12.5, 13.2])
+        corner = 14.229 + np.maximum(1.4-d, 0)
+        return (max(0., (u-flat).max()), max(0., (-u-flat).max()),
+                max(0., (abs(v)-flat).max()),
+                max(0., ((abs(u)+abs(v))/np.sqrt(2)-corner).max()))
+
+    angles = np.linspace(0, 20, 401)
+    trial = np.array([overlap(a, slide_at(a)) for a in angles])
+    fixed = np.array([overlap(a, 0) for a in angles])
+    assert not trial[[0, -1]].any()
+    assert trial.max() < .30 and fixed.max() > .60
+    print("Maximum directional overlap (mm), fixed pivot and guided swing:",
+          round(fixed.max(), 3), round(trial.max(), 3))
+    return np.column_stack((angles, slide_at(angles), trial, fixed.max(axis=1)))
+
+
 def main():
     check_sections()
     tilt = np.linspace(0, 6, 601)
     out = ROOT / "build/flex/alignment.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
+    np.savetxt(out.with_name("upper.csv"), upper_contact(), delimiter=",", comments="",
+               header="tilt_deg,slide_mm,hook_mm,heel_mm,side_mm,corner_mm,fixed_max_mm")
     with out.open("w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["yaw_deg", "extra_per_face_mm", "tightest_deg", "min_up_mm",

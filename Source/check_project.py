@@ -1,5 +1,6 @@
 """Check the shipped Bambu project against the print STLs, including actual mesh data."""
 
+import json
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
@@ -17,7 +18,15 @@ def check_project(path, stls):
             node.get("objectid"): node for node in model.findall("{*}build/{*}item")
         }
         used = set()
-        for plate, (_, expected) in zip(settings.findall("plate"), PLATES, strict=True):
+        assert len(PLATES) == 2
+        assert set(json.loads(archive.read("Metadata/filament_sequence.json"))) == {
+            "plate_1", "plate_2"
+        }
+        process = json.loads(archive.read("Metadata/project_settings.config"))
+        assert len(process["wipe_tower_x"]) == len(process["wipe_tower_y"]) == 2
+        assert "plate 3" not in process["process_notes"].lower()
+        for plate, (label, expected) in zip(settings.findall("plate"), PLATES, strict=True):
+            assert meta(plate, "plater_name").get("value") == label
             files = []
             for instance in plate.findall("model_instance"):
                 uid = meta(instance, "object_id").get("value")
@@ -45,12 +54,18 @@ def check_project(path, stls):
                 ref = trimesh.load(stls / name)
                 assert ref.is_volume and ref.body_count == 1
                 np.testing.assert_allclose(
+                    np.fromstring(component.get("transform"), sep=" "),
+                    [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, ref.bounds.mean(axis=0)[2]],
+                    atol=1e-5,
+                )
+                np.testing.assert_allclose(
                     vertices, ref.vertices - ref.bounds.mean(axis=0), atol=1e-5
                 )
                 np.testing.assert_array_equal(faces, ref.faces)
             assert sorted(files) == sorted(expected), (files, expected)
             print(meta(plate, "plater_name").get("value"), files)
-        assert used == set(build)
+        assert used == set(build) == {obj.get("id") for obj in settings.findall("object")}
+        assert {p.name for p in stls.glob("03_*.stl")} == set(PLATES[1][1])
 
 
 if __name__ == "__main__":
