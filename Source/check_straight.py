@@ -39,14 +39,15 @@ def check_alignment(grid, cores):
 
     # A skew can clear initial entry and still bind at the lower corners.
     normal = (0, 0, 1)
-    probe(normal, .15, 6.4, False)
-    probe(normal, .15, .4, False)
-    probe(normal, .15, 0, True)
-    probe(normal, .30, 6.4, True)
-    # Sample tilt about each in-plane axis while the tips enter the grid.
-    for axis in ((1, 0, 0), (0, 1, 0)):
-        probe(axis, .5, 5, False)
-        probe(axis, 1, 5, True)
+    for sign in (-1, 1):
+        probe(normal, sign * .15, 6.4, False)
+        probe(normal, sign * .15, .4, False)
+        probe(normal, sign * .15, 0, True)
+        probe(normal, sign * .30, 6.4, True)
+        # Tilt both ways since the upper and lower profiles differ.
+        for axis in ((1, 0, 0), (0, 1, 0)):
+            probe(axis, sign * .5, 5, False)
+            probe(axis, sign, 5, True)
     print("Fixed skew and tilt reproduce contact at both lower snaps.")
 
 
@@ -92,7 +93,23 @@ def check_motion(insert):
 
 
 def check_paths(path):
-    for z, segments in extrusions(path, 1, 56).items():
+    hint = (
+        "Use straight-entry standalone plate 1 or complete project plate 2, "
+        "centred at (90, 90) in the saved orientation."
+    )
+    try:
+        layers = extrusions(path, 1, 56)
+    except AssertionError as error:
+        raise ValueError(f"{error}. {hint}") from error
+    # At 4 mm the 82.4 x 54 mm pad outline is inset by half a 0.42 mm
+    # line. A half-turn preserves it but swaps the Full and upper snaps.
+    bounds = MultiLineString(layers[4.0]).bounds
+    expected = (49.01, 63.21, 130.99, 116.79)
+    crests = MultiLineString(layers[7.0])
+    if (any(abs(a - b) > .02 for a, b in zip(bounds, expected, strict=True))
+            or crests.distance(Point(62, 76 + 12.585)) > .03):
+        raise ValueError(f"Unexpected pad outline or missing lower snap crest. {hint}")
+    for z, segments in layers.items():
         lines = MultiLineString(segments)
         if z <= 2.4:
             for side in (-1, 1):

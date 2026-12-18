@@ -188,7 +188,7 @@ Export plain G-code with the saved placement, 0.20 mm layers and stock line widt
 | Lid | Any three-plate case project, plate 1 | `python Source/check_slice.py path/to/plate_1.gcode` |
 | Lid | Centred spare lid project, plate 1 | `python Source/check_slice.py path/to/plate_1.gcode --lid-only` |
 
-The straight-entry check uses the rebuilt STEP and checks the sliced paths for both side clips and all ten spring slots. The lid check verifies the lid placement and compares extrusion centre lines with the hook slots on the three recessed layers and the next 39 layers through the seam. It also checks for a printed edge on each side of each hook. Check the printed part separately for stringing or stuck hooks.
+Keep the straight-entry insert centred at X = 90 mm, Y = 90 mm with the Full lower snaps on the left of the plate. The checker uses the rebuilt STEP and checks the sliced pad outline and a lower snap crest before probing both side clips and all ten spring slots. The lid check verifies the lid placement and compares extrusion centre lines with the hook slots on the three recessed layers and the next 39 layers through the seam. It also checks for a printed edge on each side of each hook. Check the printed part separately for stringing or stuck hooks.
 
 ## Licence
 
