@@ -2,16 +2,16 @@
 
 A thin, single-colour case for the **LattePanda IOTA and FIT1027 active cooler**. The cooler exhaust opens directly upward. Two recessed fingertip buttons sit in the sidewall, and a removable insert mounts the case on standard 6.8 mm openGrid.
 
-[Download the Bambu Studio project](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) · [Illustrated assembly guide](Build_guide.pdf) · [Printable STLs](Print/) · [STEP models](CAD/) · [Design prompt](PROMPT.md)
+[Bambu Studio, hook-first](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) · [Bambu Studio, straight entry](Bambu_Studio/IOTA_Vane_10_Straight_A1_mini.3mf) · [Illustrated assembly guide](Build_guide.pdf) · [Printable STLs](Print/) · [STEP models](CAD/) · [Design prompt](PROMPT.md)
 
 <p>
   <img src="Views/Recessed.png" width="46%" alt="Vane 10 with the spiral grille facing forward and Ethernet edge up">
   <img src="Views/Controls.png" width="52%" alt="Right edge with reset above power and engraved symbols on the lid">
 </p>
 
-The standard case measures **91.2 × 79 × 34.4 mm** above the grid. The end views include the reference connectors and cooler. The other CAD views show the printed parts. The project has passed digital geometry and slicing checks.
+The standard case measures **91.2 × 79 × 34.4 mm**. With the hook-first insert, the lid sits **35.6 mm above the grid face**. The end views include the reference connectors and cooler. The other CAD views show the printed parts. The project has passed digital geometry and slicing checks.
 
-> **Print plate 1 for the standard case.** Reuse your four-hole openGrid insert. If you have an R4.1 or R4.2 tray and the jack fits, print just the R4.3 lid. The only change to the tray since R4.2 is a slightly larger round jack opening. The DC saddle needs the R4.2 or R4.3 standard tray.
+> **Print plate 1 for the standard case.** Reuse your four-hole openGrid insert if it seats securely. If the lower snaps refuse to click after the upper hooks engage, see the [straight-entry replacement](#straight-entry-replacement). If you have an R4.1 or R4.2 tray and the jack fits, print just the R4.3 lid. The only change to the tray since R4.2 is a slightly larger round jack opening. The DC saddle needs the R4.2 or R4.3 standard tray.
 >
 > The R4.3 lid sits 1 mm lower. Replace the earlier R4.1 lid because its USB-end hooks can fuse to the guides. R4 and older lids lack the matching guide pockets. Try the locks on the empty tray before fitting the board. The printed R4.3 lid and tray now clip together snugly after the [loose fit reported in #2](https://github.com/vpsman/lattepanda-iota-case/issues/2).
 
@@ -19,16 +19,16 @@ The standard case measures **91.2 × 79 × 34.4 mm** above the grid. The end vie
 
 ## Choose the plates
 
-Open the [3MF](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) **as a project** in Bambu Studio. Use **Slice plate** and **Print plate** for the plates you need.
+Open the [hook-first 3MF](Bambu_Studio/IOTA_Vane_10_A1_mini.3mf) **as a project** in Bambu Studio. Use **Slice plate** and **Print plate** for the plates you need.
 
 | Plate | Parts | Estimated time | PETG |
 | --- | --- | ---: | ---: |
 | 1 | Standard tray, DC saddle and Sweep lid | 3 h 46 min | 29.25 g |
-| 2 | Removable standard openGrid insert | 2 h 18 min | 20.15 g |
+| 2 | Hook-first openGrid Full insert, 6.8 mm lower snaps | 2 h 20 min | 20.71 g |
 | 3 | Optional DFR1250 tray and four spacers | 3 h 01 min | 21.42 g |
 
 - **New standard build** — print plates 1 and 2.
-- **Already have the Vane 08 insert** — print plate 1 only. The compatible insert has four corner screw holes and an arrow.
+- **Already have a Vane 08 insert that fits the grid** — print plate 1 only. The compatible insert has four corner screw holes and an arrow.
 - **Lid only** — On plate 1, disable the standard tray and DC saddle in Bambu Studio. Leave the lid grille down in its saved position, then slice and print plate 1.
 - **DFR1250 build** — print plate 3, the lid from plate 1 and the insert from plate 2 if needed. In Bambu Studio, disable the standard tray and DC saddle on plate 1 before slicing. Plate 3 replaces that tray.
 
@@ -58,7 +58,7 @@ Recesses at the four hook roots recover 0.60 mm of flex length and leave 1.20 mm
 
 ## Insert, intake and cables
 
-- **Insert** — The tray has deeper lips on its two catches. The four-hole Vane 08 insert and the current insert have identical geometry. Nominal spring deflection rises from 0.14 to 0.34 mm. The four screws still clamp the corners after assembly.
+- **Insert** — The Vane 08 four-hole insert still fits. The revised insert extends each side tooth by 0.12 mm to grip the tray more firmly. Nominal seated deflection rises from 0.34 to 0.46 mm per spring. Each tooth still needs another 0.66 mm of inward movement to clear the lip. The four screws clamp the corners after assembly.
 - **Intake** — The 42 mm grille follows the 41.03 mm opening in [LattePanda’s FIT1027 model](https://github.com/LattePandaTeam/LattePanda-3D-Models/blob/master/LattePanda%20IOTA/FIT1027%20Active%20Cooler.stp). The solid centre measures 27 mm across to match the 26.97 mm motor face. Twelve shorter swept ribs leave 83.6% of the ring between the motor and the intake lip open in projection. Actual cooling depends on the installed fan and case. The single 59.6 × 8.2 mm exhaust is unobstructed.
 - **Lid clearance** — The 1.4 mm grille sits 0.95 mm above the FIT1027 intake rim and 1.55 mm above the modelled fan. The closest fixed step has 0.55 mm clearance. These are nominal CAD values with the standard hardware. Check that the lid seats freely without bowing or touching the cooler before applying power.
 - **Flat ends** — Both port faces and all four corners moved in by 1.4 mm from R3. The 0.9 mm end walls leave 0.50 mm per end for the existing insert. The seam runs 24.8 mm above the back, leaving a 9.6 mm lid. The tray surrounds every port, including a closed circle for the jack.
@@ -92,6 +92,38 @@ For the **standard R4.2 or R4.3 tray**, use the printed saddle and one **2.5 mm 
 
 The [FIT0903 photo](https://dfimg.dfrobot.com/enshop/FIT0903/FIT0903_Main_01.jpg) shows two leads. The [IOTA power guide](https://docs.lattepanda.com/content/iota_edition/powering/) describes parallel contact pairs on the board. Check polarity before applying power.
 
+## Test the openGrid insert
+
+### Straight-entry replacement
+
+If the bare insert fits but the lower pair misses with the case attached, print **only** the [straight-entry A1 mini project](Bambu_Studio/IOTA_Grid_Straight_Full_A1_mini.3mf) or [03_Grid_Straight.stl](Print/03_Grid_Straight.stl) with the snaps up. The saved PETG slice takes about 2 h 32 min and 22.39 g. The [complete straight-entry project](Bambu_Studio/IOTA_Vane_10_Straight_A1_mini.3mf) includes this insert on **plate 2** alongside the standard case on plate 1 and the optional DFR1250 parts on plate 3. The original standard and two-post projects still use the hook-first insert.
+
+The two upper catches each have one flexible retaining face. This lets all four tips enter together without the upward slide and swing. Both lower snaps retain the complete 6.8 mm Full profile. The 2 mm pads give the USB rim another 0.8 mm of clearance and put the lid 36.4 mm above the grid. The 2.4 mm plate, side clips, screw seats and arrow fit the existing case.
+
+1. With power disconnected, install the insert from inside the tray, arrow towards Ethernet. Check that the plate sits flat and the side clips return.
+2. Hold Ethernet up and the case parallel to the grid. Align all four tips before pressing evenly over both rows, straight towards the panel. Skip the hook-first motion in the assembly guide. Keep pressure off the fan grille. If the panel bows away, support the grid beside the lower pair if accessible. Stop if the case binds.
+3. Support the case and check that all four corners hold before letting it carry weight. To remove it, support both ends and ease them straight out together.
+
+The replacement has passed [digital checks](Grid_flex.md#straight-entry-replacement) only. Its holding strength is unverified. A flexible panel can still move away before the catches seat.
+
+### Hook-first insert
+
+For standard 6.8 mm openGrid, use the [hook-first insert only](Bambu_Studio/IOTA_Grid_Full_6_8_A1_mini.3mf), plate 2 of the standard or two-post project, or the [STL](Print/03_Grid.stl) with the snaps up. Keep the existing tray, lid and hardware. **Check the shape in the slicer.** Look for two cross-shaped upper hooks and two full-width lower snaps of equal height. Each lower snap has all four spring slots and the removal notch.
+
+### Mount on the grid
+
+1. Disconnect power and test with the empty tray. Seat the insert with the arrow pointing towards Ethernet. Check that the flange sits flat, both side catches return and all four holes line up.
+2. Hold Ethernet up. On a grid mounted on spacers, try cells near a support or brace the panel from behind if accessible. Hold the USB edge about **16 mm away from the grid** (about 10°). Keep the lower pair clear while you insert both upper hooks just below their final position.
+3. Slide the case upwards about **1 mm** to catch both upper lips. Guide the USB edge in until the lower tips enter. **Ease off the upward pressure** while supporting the weight. Let the case settle slightly as you press straight towards the grid over both lower snaps. If it stops, back off and realign. Avoid forcing it.
+4. Release the pressure while supporting the case. Gently tug each corner separately. Both upper hooks and both lower snaps must hold without rocking or stress marks. Repeat after fitting the posts. Keep the case off the wall if any corner releases.
+5. For removal, support the case, release the lower pair, tilt the USB edge out, then slide down to disengage the upper hooks.
+
+If the lower snaps miss, test the empty tray in the same four cells as the bare insert. If the grid can bow, temporarily support it beside both lower snaps and repeat. Keep the openings clear and remove the supports before testing retention. On solid backing, try pressing directly on the insert from inside the empty tray above the lower pair. See the [flex and flush-wall tests](Grid_flex.md).
+
+Both rows reach 6.8 mm into the grid. The lower snaps use the original Full symmetric profile unchanged. Only the upper hooks have a modified profile, with a sloping heel, side guide and 0.14 mm of additional clearance for the upward slide. The 1.2 mm pads space the tray off the grid. Two recessed ribs stiffen the span between rows.
+
+At 10° of tilt the lower tips clear a flat panel by **3.17 mm** while the upper hooks slide into place. At 6° the lower tips reach the grid too soon. The CAD checks sample entry, seating and withdrawal with parallel rows offset by 1.2 mm in either direction. A lower row that stays 2 mm closer to the case can bind during the swing. If the panel bows, support it near the lower row or move to cells closer to a mount. These checks do not predict spring force, allowable flex or fatigue life. Test the empty tray on the mounted panel first.
+
 ## Assemble and mount
 
 1. Disconnect power. [Test the R4.3 lid on the empty tray](#check-the-lid-fit), then remove the lid. Seat the insert from inside the tray with its snaps facing through the floor and its arrow towards Ethernet. Guide both spring tabs inwards if needed. Check that both catches return, the flange sits flat and all four holes line up. Test on the grid with the tray empty before fitting the electronics.
@@ -100,9 +132,9 @@ The [FIT0903 photo](https://dfimg.dfrobot.com/enshop/FIT0903/FIT0903_Main_01.jpg
    - **DFR1250 tray** — Remove the spacer brims. Place two 13.4 mm spacers under the 1.6 mm expansion board on the HDMI and USB-C side and two 15 mm spacers opposite. Use M3 × 20 mm screws through the stack and verify thread engagement in the standoffs. Check the ribbon and populated SSD separately. This tray needs its own cable restraint.
 3. With all four posts in place, connect the fan and any internal DC lead. Point the fins towards Ethernet. Raise the USB end about 16°, guide the jack just below the centre of its hole and gently lower the USB end while guiding the board towards Ethernet. If the jack catches, withdraw the board and check the upper edge of the round opening for sag. Lightly remove any stray plastic with the electronics out. Never force the tilt. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
 4. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
-5. Align the lid exhaust with Ethernet. [Repeat the lid tests with the board installed](#check-the-lid-fit), repeat the button check and verify fan clearance. To mount, engage the two upper hooks first, then the lower springs. Support the tray when releasing the lower springs.
+5. Align the lid exhaust with Ethernet. [Repeat the lid tests with the board installed](#check-the-lid-fit), repeat the button check and verify fan clearance. Follow the mounting steps for the [straight-entry replacement](#straight-entry-replacement) or [hook-first insert](#mount-on-the-grid) and support the tray during removal.
 
-**Smaller screw heads** — The 90° seats now start at 6.2 mm instead of 6.6 mm. The taper leaves 0.20 mm more plastic all around each hole. The M3 shank and the insert are unchanged. Ideal 5.4–6.0 mm heads sit 0.40–0.10 mm below the surface. Real screw rims vary. Tighten evenly by hand and check that the ears clamp before the screws bottom out. Stop if the plastic whitens or a head stands proud.
+**Smaller screw heads** — The 90° seats now start at 6.2 mm instead of 6.6 mm. The taper leaves 0.20 mm more plastic all around each hole. The M3 shank and the screw holes in the insert are unchanged. Ideal 5.4–6.0 mm heads sit 0.40–0.10 mm below the surface. Real screw rims vary. Tighten evenly by hand and check that the ears clamp before the screws bottom out. Stop if the plastic whitens or a head stands proud.
 
 ## Check the lid fit
 
@@ -131,8 +163,9 @@ python Source/check_fit.py
 Finish the rebuild by slicing the regenerated project in Bambu Studio and [checking the toolpaths](#check-a-bambu-studio-slice). Run the slice check after each re-slice of a lid, including a separate spare if you build one.
 
 - [sweep.py](Source/sweep.py) generates seven unique solids. The standard tray job includes the single-post saddle. For the optional eighth solid and matching three-plate project, follow the [two-post rebuild steps](Twin_saddle.md#rebuild). For a partial rebuild, pass one or more of `Tray`, `Lid`, `Grid` and `Expansion`. The expansion job includes both spacer sizes. STEP uses assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expanded assembly. STL uses print coordinates.
-- [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --lid-only` for a centred spare lid if you already have an R4.1, R4.2 or R4.3 tray. Review the plates and slice again after edits.
-- [Source/snaps](Source/snaps/) contains the two matching 6.8 mm input meshes and their OpenSCAD source. The Python build uses those meshes directly. See [credits and dependencies](CREDITS.md) for source details.
+- For the standalone [straight-entry STEP](CAD/03_Grid_Straight.step), STL and project, run `python Source/sweep.py Straight`, then `python Source/project.py --straight-only`. With the standard parts also built, use `python Source/project.py --straight` for the complete three-plate version. Run `python Source/check_straight.py` to check the rebuilt STEP against the existing case. Add `--gcode path/to/plate_1.gcode` to check plain G-code sliced from that project at the saved placement and settings.
+- [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --grid-only` for the hook-first insert alone or `python Source/project.py --lid-only` for a centred spare lid if you already have an R4.1, R4.2 or R4.3 tray. Review the plates and slice again after edits.
+- [Source/snaps](Source/snaps/) contains the two matching 6.8 mm input meshes and their OpenSCAD source. The Python build modifies the upper hooks, preserves the lower profiles and adds the pads and ribs. See [credits and dependencies](CREDITS.md) for source details.
 
 Bambu Studio 02.09.02.65 sliced all three plates and the separate lid build. The CAD checks verify that a straight lift encounters the flat stops and a depressed hook clears them. They also check the guide faces, switch gaps, pick access, the insert’s straight drop, sampled angled board entry, latch engagement, the jack, four head sizes, standoff clearance and straight and flared cable housings. They do not predict print tolerances, grip force, fatigue or cooling performance.
 

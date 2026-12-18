@@ -13,8 +13,11 @@ import trimesh as tm
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Sewing
 
 ROOT = Path(__file__).resolve().parents[1]
-INSERT_BIAS = 0.14
-SNAPS = list(product((-28, 28), (-14, 14)))
+GRID_ROWS = (-28, 28)
+SNAPS = list(product(GRID_ROWS, (-14, 14)))
+GRID_DEPTH = 6.8
+GRID_GAP = 1.2  # Tray back to grid face, six 0.20 mm print layers.
+STRAIGHT_GAP = 2.0  # Straight-entry variant, ten layers behind the snap roots.
 X = 0
 W, D = 91.2, 79.0
 R = 4.6
@@ -489,8 +492,8 @@ def ears(pocket=False):
     ]
 
 
-# Keep the four-hole insert exactly as printed. Its original relief clears
-# the smaller cone cut into the tray, which carries the screw head load.
+# Keep the original insert screw relief. The smaller cone in the tray
+# carries the screw head load.
 M3_CLEARANCE = 3.4
 SEAT_DIAMETER = 6.2
 
@@ -511,10 +514,13 @@ def screws(upper=False):
     return tools
 
 
-# Vane 08 spring shoulder is y + z = 29.56. Move the matching tray
-# ramp down 0.20 mm and extend its lip inwards, without changing the insert.
+# The tray ramp accepts both the Vane 08 and revised insert teeth.
 CATCH_LINE = 29.22
 LIP = 27.22
+# Move each insert tooth 0.12 mm farther out along Y. Keep its shoulder
+# height so the spring still travels 0.66 mm from seated to release.
+TOOTH_REACH = 28.34
+TOOTH_SHOULDER = 1.34
 
 
 def base():
@@ -870,7 +876,9 @@ def cartridge():
             box(0, s * 24.35, 24, 1.9, -1, 5, 0.9).fuse(box(11, s * 26.1, 2, 5, -1, 5, 0.9)).clean()
         )
         a = a.cut(void)
-        zt = 1.20 + INSERT_BIAS
+        # Extend the entry ramp with the tip. End the 45 degree retaining
+        # face at the print bed without adding height to the plate.
+        shoulder_base = TOOTH_REACH + TOOTH_SHOULDER - FLOOR
         tooth = yz(
             6.75,
             6.3,
@@ -878,10 +886,10 @@ def cartridge():
             [
                 (27.0, 0),
                 (27.24, 0),
-                (28.22, 0.92),
-                (28.22, zt),
-                (27.2, zt + 1.02),
-                (27.0, zt + 1.02),
+                (TOOTH_REACH, 1.04),
+                (TOOTH_REACH, TOOTH_SHOULDER),
+                (shoulder_base, FLOOR),
+                (27.0, FLOOR),
             ],
         )
         a = a.fuse(tooth)
@@ -911,16 +919,75 @@ def spacer(h):
     return cyl(0, 0, 3.25, 0, h).cut(cyl(0, 0, 1.7, -1, h + 2))
 
 
-def mount():
-    profiles = []
-    # +X is the top pair of hooks. The other two flex into place last.
-    for name in ("directional", "symmetric"):
-        mesh = tm.load(ROOT / "Source" / "snaps" / f"{name}.stl")
-        assert mesh.is_volume
-        profiles.append(faceted(mesh).rotate((0, 0, 0), (0, 0, 1), -90))
-    return (
-        cartridge().fuse(*[profiles[int(x < 0)].translate((x, y, -6.8)) for x, y in SNAPS]).clean()
+def snap_profile(name):
+    mesh = tm.load(ROOT / "Source" / "snaps" / f"{name}.stl")
+    assert mesh.is_volume
+    solid = faceted(mesh).rotate((0, 0, 0), (0, 0, 1), -90)
+    return solid.translate((0, 0, -GRID_DEPTH))
+
+
+def upper_hook():
+    # Set only the upper hook face back 0.14 mm. The full-depth lower
+    # snaps need a little upward travel as their leading edges enter.
+    face = snap_profile("directional").intersect(box(10, 0, 8, 13, -7, 8))
+    hook = face.translate((-0.14, 0, 0))
+    # A shallow heel limits downward slip once flat. Its slope clears the
+    # lower lip during angled entry. The central crossbar guides sideways.
+    heel = (
+        c.Workplane("XZ", origin=(0, 6.5, 0))
+        .polyline([
+            (-12.3, GRID_GAP), (-12.3, -1.1), (-10, -3.8),
+            (-10, -6.4), (4, -GRID_DEPTH), (7, -GRID_DEPTH), (7, GRID_GAP),
+        ])
+        .close().extrude(13).val()
     )
+    guide = box(0, 0, 9, 24.4, -4, 4 + GRID_GAP, 1.2)
+    return join(heel, [hook, guide])
+
+
+def mount():
+    # Bear near the hooks instead of across the entire upper cell.
+    # This leaves room to rock inward when the lower row bows away.
+    pads = [
+        box(36.6, 0, 9.2, 54, -GRID_GAP, GRID_GAP, 1.2),
+        box(-28, 0, 26.4, 54, -GRID_GAP, GRID_GAP, 2),
+    ]
+    # Recess the connecting ribs so they cannot bottom out first.
+    ribs = [box(0, y, 44, 7, -0.6, 0.6) for y in (-12, 12)]
+    hook, spring = upper_hook(), snap_profile("symmetric")
+    snaps = [
+        (hook if x > 0 else spring).translate((x, y, -GRID_GAP))
+        for x, y in SNAPS
+    ]
+    return join(join(cartridge(), pads + ribs), snaps)
+
+
+def directional_spring(standard):
+    """Keep the Ethernet-facing spring, its relief and both end anchors."""
+    face = standard.intersect(box(11, 0, 4, 14.6, -7, 7))
+    # Fill the cut-off internal pockets without entering the spring slot
+    # (inner edge at X=11.10). The opposite heel carries the downward load.
+    spine = box(1, 0, 20.16, 14.6, -GRID_DEPTH, GRID_DEPTH)
+    heel = (c.Workplane("XZ", origin=(0, 5, 0))
+            .polyline([(-12.38, 0), (-12.38, -3.8), (-10.38, -6.8),
+                       (-6, -6.8), (-6, 0)]).close().extrude(10).val())
+    # Guide the pair into the openings without two more side catches.
+    guide = (c.Workplane("YZ", origin=(-4, 0, 0))
+             .polyline([(-12.2, 0), (-12.2, -3.8), (-10.2, -6.8),
+                        (10.2, -6.8), (12.2, -3.8), (12.2, 0)])
+             .close().extrude(8).val())
+    return join(spine, [face, heel, guide])
+
+
+def straight_mount():
+    """Drop-in cartridge for parallel entry with stock Full lower snaps."""
+    spring = snap_profile("symmetric")
+    upper = directional_spring(spring)
+    gap = STRAIGHT_GAP
+    pads = [box(x, 0, 26.4, 54, -gap, gap, 2) for x in GRID_ROWS]
+    ribs = [box(0, y, 34, 10, -1.2, 1.2, 1.5) for y in (-14, 14)]
+    snaps = [(upper if x > 0 else spring).translate((x, y, -gap)) for x, y in SNAPS]
+    return join(join(cartridge(), pads + ribs), snaps)
 
 
 def save(out, name, solid, z_shift=0, flip=False):
@@ -944,14 +1011,14 @@ def main():
         "parts",
         nargs="*",
         metavar="PART",
-        help="Tray, Lid, Grid, Expansion or Twin (default: standard set)",
+        help="Tray, Lid, Grid, Straight, Expansion or Twin (default: standard set)",
     )
     parser.add_argument(
         "--out", type=Path, default=ROOT / "build", help="Output directory (default: build)"
     )
     args = parser.parse_args()
     available = ("Tray", "Lid", "Grid", "Expansion")
-    choices = (*available, "Twin")
+    choices = (*available, "Twin", "Straight")
     for part in args.parts:
         if part not in choices:
             parser.error(f"Unknown part {part!r}. Choose from {', '.join(choices)}.")
@@ -967,6 +1034,8 @@ def main():
             save(args.out, "04_Saddle", dc_saddle(), -FLOOR)
         elif part == "Grid":
             save(args.out, "03_Grid", mount(), FLOOR, True)
+        elif part == "Straight":
+            save(args.out, "03_Grid_Straight", straight_mount(), FLOOR, True)
         elif part == "Expansion":
             save(args.out, "Tray_M2", lower_shell(15))
             for h in (13.4, 15):

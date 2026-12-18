@@ -137,7 +137,154 @@ def check_guides(tray, lid):
     print("All eight guides limit relative wall motion in both directions.")
 
 
+def grid_gauges():
+    """Nominal 6.8 mm Full opening, alone and in the four-cell fixture."""
+    # Nominal half-width and perpendicular corner distance at each depth.
+    # https://github.com/morganp/OpenSCAD_opengrid#the-interface-in-numbers
+    def section(depth, flat, corner):
+        end = corner * sqrt(2) - flat
+        points = [(flat, end), (end, flat), (-end, flat), (-flat, end),
+                  (-flat, -end), (-end, -flat), (end, -flat), (flat, -end)]
+        return cq.Wire.makePolygon([(x, y, -depth) for x, y in points], close=True)
+
+    front = [(0, 12.9, 15.629), (0.4, 12.5, 15.229),
+             (1.4, 12.5, 14.229), (2.4, 13.2, 14.229)]
+    back = [(6.8 - d, f, c) for d, f, c in reversed(front)]
+    opening = cq.Solid.makeLoft([section(*row) for row in front + back], ruled=True)
+    cell = s.box(0, 0, 28, 28, -6.8, 6.8).cut(opening)
+
+    # The grid front is below the tray back. Test the complete insert
+    # against all four sockets together, including the ribs between them.
+    grid = s.box(0, 0, 100, 84, -6.8, 6.8).cut(
+        *[opening.translate((x, y, 0)) for x, y in product((-28, 28), (-14, 14))]
+    )
+    return cell, grid
+
+
+def check_grid(insert):
+    """Check all four seated snaps, then sample lower snap entry and retention."""
+    cell, grid = grid_gauges()
+    seated = insert.translate((0, 0, s.GRID_GAP))
+    assert abs(seated.BoundingBox().zmin + 6.8) < 1e-4
+    assert seated.intersect(grid).Volume() < 1e-6
+    for x in (-28, 36.6):
+        # Each pad seats on the rib between the two cells in its row.
+        pad = s.box(x, 0, 8, 2, 0, 1.2)
+        assert pad.cut(seated).Volume() < 1e-6
+    print("Both pads seat on the grid ribs. All four snaps fit the nominal cells.")
+
+    # Rotate about the Ethernet edge of the pad. Give the complete lower
+    # pair room to pass a grid bowed up to 2 mm toward the case at entry.
+    axis = (41.2, 0, 0), (41.2, 1, 0)
+    tilted = seated.rotate(*axis, 10)
+    bottom = seated.intersect(s.box(-28, 0, 28, 56, -7, 7))
+    gap = bottom.rotate(*axis, 10).BoundingBox().zmin
+    assert gap > 3
+    for lift in (7, 6, 5, 4, 3, 2, 1, 0):
+        entering = tilted.translate((-0.9, 0, lift))
+        assert grid.intersect(entering).Volume() < 1e-6, lift
+    for dx in (-0.6, -0.3, 0, 0.2):
+        assert grid.intersect(tilted.translate((dx, 0, 0))).Volume() < 1e-6, dx
+    print(f"At 10 degrees the upper hooks slide in with {gap:.2f} mm below the lower tips.")
+
+    # Only the four flexible bumps on each lower snap may cross a lip.
+    # Mask their projections outside the 24.8 mm body in local axes,
+    # leaving every rigid edge, the pads and the upper hooks in the probe.
+    bodies = [s.box(-28, y, 24.8, 24.8, -7, 7) for y in (-14, 14)]
+    core = bottom.intersect(*bodies)
+    assert len(core.Solids()) == 2 and core.Volume() > 0.98 * bottom.Volume()
+    rigid = seated.cut(s.box(-28, 0, 28, 56, -7, 7)).fuse(core)
+
+    # Sample the small upward play needed while swinging the deep tips
+    # through the mouth of each cell. The insert settles back on centre.
+    for angle in (*range(10, 0, -1), 0.75, 0.5, 0.25):
+        slide = min(0.2, 0.05 * angle)
+        moved = rigid.rotate(*axis, angle).translate((slide, 0, 0))
+        assert grid.intersect(moved).Volume() < 1e-6, angle
+        # A flush wall closes off the rear of every cell.
+        assert seated.rotate(*axis, angle).BoundingBox().zmin >= -6.80001, angle
+
+    # At entry the lower bodies need a little upward travel. Holding
+    # this offset through closure can jam both rigid shoulders. Probe
+    # beyond the spring slots to exclude the flexible part of each face.
+    for angle, slide in ((4, 0.16), (0.75, 0.12)):
+        moved = rigid.rotate(*axis, angle).translate((slide, 0, 0))
+        clash = grid.intersect(moved)
+        for y in (-14, 14):
+            shoulder = s.box(-28, y + 7, 28, 1, -6.8, 6.8)
+            assert clash.intersect(shoulder).Volume() > 1e-6, (angle, slide, y)
+    print("Both lower shoulders need room to recentre before the snap faces clear.")
+
+    # Check the shoulder sweep against the full STEP assembly. Hold the
+    # upper bearing line fixed while rotating in the plane of the grid.
+    for angle, slide in ((3.78, .21), (.75, .04)):
+        aligned = rigid.rotate(*axis, angle)
+        assert grid.intersect(aligned.translate((slide, 0, 0))).Volume() < 1e-6
+        skew = aligned.rotate((41.2, 0, 0), (41.2, 0, 1), .15)
+        collisions = grid.intersect(skew.translate((slide, 0, 0))).Solids()
+        for side in (-1, 1):
+            assert any(solid.Center().x < -14 and side*solid.Center().y > 0
+                       for solid in collisions), (angle, side)
+    print("A fixed 0.15 degree skew obstructs both lower bodies in the sampled poses.")
+
+    check_grid_flex(grid, seated, rigid)
+
+    # Guard the entire lower profile, including the notch, all four
+    # spring gaps and the retaining ramps, against trimming or scaling.
+    standard = s.snap_profile("symmetric")
+    for y in (-14, 14):
+        hook = seated.intersect(s.box(28, y, 28, 28, -7, 7)).translate((-28, -y, 0))
+        assert abs(hook.BoundingBox().zmin + 6.8) < 1e-4
+        stop = cell.intersect(hook.translate((-0.2, 0, 0.8)))
+        assert stop.Volume() > 0.1 and stop.Center().x > 12.5
+        snap = bottom.intersect(s.box(-28, y, 28, 28, -7, 7)).translate((28, -y, 0))
+        assert abs(snap.BoundingBox().zmin + 6.8) < 1e-4
+        assert standard.cut(snap).Volume() < 1e-5
+        assert snap.cut(standard).Volume() < 1e-5
+        stops = cell.intersect(snap.translate((0, 0, 0.8))).Solids()
+        for side in (-1, 1):
+            assert any(side * part.Center().y > 12.5 for part in stops)
+            assert any(side * part.Center().x > 12.5 for part in stops)
+    print("Both lower snaps match the complete Full profile and catch on all four sides.")
+
+
+def check_grid_flex(grid, seated, rigid):
+    # Offset parallel rows and join them with a solid sloping web. These
+    # are geometric probes, not a prediction of panel stiffness or force.
+    top_row = grid.intersect(s.box(32, 0, 36, 84, -7, 8))
+    lower_row = grid.intersect(s.box(-32, 0, 36, 84, -7, 8))
+    case = s.box(0, 0, s.W, s.D, s.GRID_GAP, s.FLOOR)
+    for bow, angle, pivot, slide in ((1.2, 1.26, 41.2, 0.05), (-1.2, -0.9, 32, -0.06)):
+        web = (
+            cq.Workplane("XZ", origin=(0, 42, 0))
+            .polyline([(-14, bow), (14, 0), (14, -6.8), (-14, bow - 6.8)])
+            .close().extrude(84).val()
+        )
+        panel = top_row.fuse(web, lower_row.translate((0, 0, bow)))
+        for step in range(9, max(0, int(angle)), -1):
+            travel = min(0.2, step * (0.04 if bow > 0 else 0.055))
+            part = rigid.rotate((41.2, 0, 0), (41.2, 1, 0), step)
+            assert panel.intersect(part.translate((travel, 0, 0))).Volume() < 1e-6, (bow, step)
+
+        # The exposed spring bumps may still be under load while the
+        # panel is bent. Check rigid clearance and contact on withdrawal.
+        rotation = ((pivot, 0, 0), (pivot, 1, 0), angle)
+        for part in (case, rigid):
+            moved = part.rotate(*rotation).translate((slide, 0, 0))
+            assert panel.intersect(moved).Volume() < 1e-6, bow
+        pull = seated.rotate(*rotation).translate((slide, 0, 0.8))
+        hits = panel.intersect(pull).Solids()
+        for x, y in s.SNAPS:
+            assert any(
+                abs(h.Center().x - x) < 14 and abs(h.Center().y - y) < 14
+                for h in hits
+            ), (bow, x, y)
+    print("Rigid bodies clear and all four cells resist withdrawal at +/-1.2 mm row offset.")
+
+
 def check_insert(tray, insert):
+    # No tray surface may touch the grid before the pads seat.
+    assert abs(tray.BoundingBox().zmin) < 1e-5
     # The only overlap before the insert springs flex should be at the teeth.
     clashes = tray.intersect(insert).Solids()
     assert len(clashes) == 2
@@ -146,12 +293,13 @@ def check_insert(tray, insert):
         region = s.box(7, side * 27.5, 8.4, 3.4, -0.5, 5)
         tooth = insert.intersect(region)
         lip = tray.intersect(region)
-        for lift, travel in ((0, 0.34), (0.4, 0.74), (0.8, 1.0)):
+        # Seated preload, rising ramp, lip crossing and the entry bevel.
+        for lift, travel in ((0, 0.46), (0.4, 0.86), (0.66, 1.12), (0.8, 1.12), (1.3, 0.98)):
             for delta in (0, -0.02):
                 gauge = tooth.translate((0, -side * (travel + delta), lift))
                 contact = lip.intersect(gauge).Volume() > 1e-5
                 assert contact == (delta < 0), (side, lift, delta)
-    print("Both insert teeth engage. The fixed plate and ears clear the tray.")
+    print("Both insert teeth preload 0.46 mm and clear at 1.12 mm. Plate and ears clear.")
 
 
 def check_ports(tray, lid):
@@ -330,7 +478,7 @@ def check_drop(tray, insert):
     # Enclose the plate and its R1.8 ears in a rounded envelope. Add
     # 0.25 mm all round, including the corner radii, for a straight drop.
     b = insert.BoundingBox()
-    envelope = s.box(0, 0, b.xlen, b.ylen, -7, 10, 1.8)
+    envelope = s.box(0, 0, b.xlen, b.ylen, b.zmin - 0.1, b.zlen + 0.2, 1.8)
     assert insert.cut(envelope).Volume() < 1e-5
     sweep = s.box(0, 0, b.xlen + 0.50, b.ylen + 0.50, 2.41, 42, 2.05)
     assert tray.intersect(sweep).Volume() < 1e-5
@@ -456,6 +604,7 @@ def main():
     check_roof(lid)
     check_free_leaves(lid)
     insert = load("03_Grid")
+    check_grid(insert)
     for name, rise in (("01_Tray", 0), ("Tray_M2", 15)):
         print(name)
         tray = load(name).translate((0, 0, -rise))

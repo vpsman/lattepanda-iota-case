@@ -77,7 +77,7 @@ def draw_part(image, mesh):
 
 
 def keep_one(data, model, settings, filename, label, description):
-    """Centre a single accessory from plate one, retaining its stock print settings."""
+    """Centre a single accessory on plate one, retaining its stock print settings."""
     obj = next(
         obj
         for obj in settings.findall("object")
@@ -85,6 +85,10 @@ def keep_one(data, model, settings, filename, label, description):
     )
     uid = obj.get("id")
     part_id = obj.find("part").get("id")
+    selected = next(
+        item for item in settings.findall("plate/model_instance")
+        if meta(item, "object_id").get("value") == uid
+    )
     plate, *others = settings.findall("plate")
     for other in others:
         settings.remove(other)
@@ -92,8 +96,8 @@ def keep_one(data, model, settings, filename, label, description):
         for suffix in ("", "_small"):
             del data[f"Metadata/plate_{i}{suffix}.png"]
     for instance in plate.findall("model_instance"):
-        if meta(instance, "object_id").get("value") != uid:
-            plate.remove(instance)
+        plate.remove(instance)
+    plate.append(selected)
     meta(plate, "plater_name").set("value", label)
     cuts = ET.fromstring(data["Metadata/cut_information.xml"])
     for parent, key, keep in (
@@ -142,12 +146,16 @@ def main():
         action="store_true",
         help="Package a spare lid for a matching R4.1, R4.2 or R4.3 tray",
     )
+    single.add_argument(
+        "--grid-only", action="store_true", help="Full 6.8 mm openGrid insert only"
+    )
+    single.add_argument("--straight", action="store_true", help="Three plates with straight-entry Full insert")
+    single.add_argument("--straight-only", action="store_true", help="Straight-entry Full insert only")
     args = parser.parse_args()
     with ZipFile(TEMPLATE) as template:
         data = {name: template.read(name) for name in template.namelist()}
     model = ET.fromstring(data["3D/3dmodel.model"])
     settings = ET.fromstring(data["Metadata/model_settings.config"])
-    model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-14"
     title = "LattePanda IOTA · Vane 10 Sweep R4.3"
     filename_out = TEMPLATE.name
     origins = ORIGINS
@@ -159,6 +167,7 @@ def main():
             "Fit the tab under USB-C before installing the USB-C and Ethernet posts."
         )
         if args.twin_only:
+            model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-15"
             title += " closed-hex saddle"
             filename_out = "IOTA_Twin_Closed_A1_mini.3mf"
             origins = ORIGINS[:1]
@@ -176,8 +185,53 @@ def main():
         part = next(part for part in settings.findall("object/part")
                     if meta(part, "source_file").get("value") == "04_Saddle.stl")
         meta(part, "source_file").set("value", "05_Twin.stl")
-        model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-15"
+    elif args.straight or args.straight_only:
+        title += " openGrid Full straight entry"
+        model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-18"
+        label = "Straight entry - openGrid Full"
+        description = (
+            "Seat the insert with the arrow towards Ethernet. Align all four tips squarely "
+            "and press towards the panel evenly. Check all four catches before loading. "
+            "Two single-spring directional uppers and unchanged 6.8 mm Full lowers. "
+            "Adapted from mitufy https://github.com/mitufy/opengrid-projects "
+            "under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ for openGrid by David D."
+        )
+        if args.straight_only:
+            filename_out = "IOTA_Grid_Straight_Full_A1_mini.3mf"
+            origins = ORIGINS[:1]
+            keep_one(
+                data, model, settings, "03_Grid.stl", label,
+                "Replacement insert only. Print snaps up. Reuse the tray and lid. " + description,
+            )
+        else:
+            filename_out = "IOTA_Vane_10_Straight_A1_mini.3mf"
+            meta(settings.findall("plate")[1], "plater_name").set("value", label)
+            for name in ("Description", "ProfileDescription"):
+                model.find(f"{{*}}metadata[@name='{name}']").text = (
+                    "Plate 1 contains the R4.3 tray, DC saddle and lid. "
+                    "Print only plate 2 to replace the openGrid insert. "
+                    "Plate 3 contains the optional DFR1250 tray and four spacers. "
+                    "Keep the saved orientations. " + description
+                )
+        part = next(part for part in settings.findall("object/part")
+                    if meta(part, "source_file").get("value") == "03_Grid.stl")
+        meta(part, "source_file").set("value", "03_Grid_Straight.stl")
+    elif args.grid_only:
+        title += " openGrid Full insert"
+        filename_out = "IOTA_Grid_Full_6_8_A1_mini.3mf"
+        origins = ORIGINS[:1]
+        keep_one(
+            data, model, settings, "03_Grid.stl", "openGrid Full - 6.8 mm lower snaps",
+            "Standard 6.8 mm openGrid. Test the empty tray first with Ethernet up. "
+            "Two 1.2 mm pads space the case off the grid. Print snaps up. "
+            "Tilt the USB edge out about 16 mm, engage the upper hooks, slide up about 1 mm, "
+            "then press the bottom in. Modified upper hooks and stock 6.8 mm symmetric lower snaps. "
+            "Adapted from mitufy https://github.com/mitufy/opengrid-projects "
+            "under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ "
+            "for openGrid by David D.",
+        )
     elif args.lid_only:
+        model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-14"
         keep_one(
             data,
             model,
@@ -195,6 +249,7 @@ def main():
         )
     model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
     names = {
+        "03_Grid_Straight.stl": "Straight entry - openGrid Full",
         "02_Sweep.stl": "Sweep R4.3 lid - 27 mm hub",
         "01_Tray.stl": "Flat lead tray R4.3",
         "05_Twin.stl": "Two-post DC saddle - 4.90 mm closed hex",
