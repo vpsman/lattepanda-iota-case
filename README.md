@@ -2,50 +2,41 @@
 
 A single-colour PETG enclosure for the **LattePanda IOTA with the FIT1027 active cooler**. Mount it on 6.8 mm openGrid Full with Ethernet and the exhaust at the top. Power and reset sit recessed in the right wall.
 
-[Illustrated build guide](Build_guide.pdf) · [Print projects](Bambu_Studio/) · [Printable STLs](Print/) · [STEP models](CAD/) · [Design prompt](PROMPT.md)
+[Download the A1 mini 3MF](Bambu_Studio/IOTA_Case_A1_mini.3mf) · [Illustrated build guide](Build_guide.pdf) · [Printable STLs](Print/) · [STEP models](CAD/) · [Design prompt](PROMPT.md)
 
 <p>
   <img src="Views/Recessed.png" width="46%" alt="Case with the spiral grille facing forward and Ethernet edge up">
   <img src="Views/Controls.png" width="52%" alt="Right edge with reset above power and engraved symbols on the lid">
 </p>
 
-The standard case measures **91.2 × 79 × 34.4 mm**. The DFR1250 tray adds 15 mm of depth. Both trays use the same Sweep lid and four-hole insert. The end views show the reference connectors and cooler.
+The case measures **91.2 × 79 × 34.4 mm**. Both inserts fit the same tray and lid. The end views show the reference connectors and cooler.
 
-## Choose a print project
+## Choose your plates
 
-For a complete standard case, **print plates 1 and 2** of one project. Choose how you want to mount it and whether you need the [two-post DC saddle](Twin_saddle.md). The last column gives the distance from the grid face to the standard lid.
+Open [IOTA_Case_A1_mini.3mf](Bambu_Studio/IOTA_Case_A1_mini.3mf) **as a project** in Bambu Studio. Print **plate 1** and **one insert**. Use **Slice plate** and **Print plate** for each. The insert forms part of the floor and supports the standoffs, even on a bench.
 
-| A1 mini project | Plate 1 · tray, lid and saddle | Plate 2 · openGrid insert | Depth |
-| --- | --- | --- | ---: |
-| [Straight entry](Bambu_Studio/IOTA_Case_Straight_A1_mini.3mf) | Single-post saddle | Press all four catches straight in | 36.4 mm |
-| [Hook first](Bambu_Studio/IOTA_Case_A1_mini.3mf) | Single-post saddle | Hook the top, then swing in the bottom | 35.6 mm |
-| [Two-post saddle](Bambu_Studio/IOTA_Case_Twin_Closed_A1_mini.3mf) | Closed hex sockets for posts about 4.76 mm across flats | Hook first | 35.6 mm |
-
-Open the 3MF **as a project** in Bambu Studio. Use **Slice plate** and **Print plate** for each plate you need. The insert forms part of the floor and supports the standoffs. Fit it even when testing the case on a bench. The saddle is only needed for a lead through the opening below USB-C.
-
-| Plate | Parts and print orientation | Estimated time | PETG |
+| Plate | Contents | Estimated time | PETG |
 | --- | --- | ---: | ---: |
-| 1 | Standard tray open side up, single-post saddle flat, lid grille down | 3 h 46 min | 29.25 g |
-| 1 | Standard tray, two-post saddle and lid in the same orientations | 3 h 50 min | 29.84 g |
-| 2 | [Straight-entry insert](Print/03_Grid_Straight.stl), snaps up | 2 h 32 min | 22.39 g |
-| 2 | [Hook-first insert](Print/03_Grid.stl), snaps up | 2 h 20 min | 20.71 g |
-| 3 | DFR1250 tray open side up and four upright spacers | 3 h 01 min | 21.42 g |
+| 1 | Tray open side up, [two-post DC saddle](Twin_saddle.md) flat and lid grille down | 3 h 50 min | 29.84 g |
+| 2 | [Straight-entry insert](#straight-entry-insert), snaps up | 2 h 32 min | 22.39 g |
+| 3 | [Hook-first insert](#hook-first-insert), snaps up | 2 h 20 min | 20.71 g |
 
-- **DFR1250 expansion board** — Print plate 3, the lid from plate 1 and the insert from plate 2. Disable the standard tray and saddle on plate 1 before slicing. The expansion tray needs independent cable restraint.
-- **Two-post saddle with straight entry** — Print plate 1 of the two-post project and the [straight-entry insert alone](Bambu_Studio/IOTA_Grid_Straight_Full_A1_mini.3mf).
-- **Individual parts** — Use the [hook-first insert](Bambu_Studio/IOTA_Grid_Full_6_8_A1_mini.3mf), [straight-entry insert](Bambu_Studio/IOTA_Grid_Straight_Full_A1_mini.3mf) or [two-post saddle](Bambu_Studio/IOTA_Twin_Closed_A1_mini.3mf) project. For a spare lid, disable the tray and saddle on plate 1 and keep the lid in its saved position.
+- **Straight entry** — Press all four catches straight in. The lid sits 36.4 mm above the grid face.
+- **Hook first** — Hook the top, then swing in the bottom. The lid sits 35.6 mm above the grid face.
+- **Existing insert** — Reuse a compatible four-hole insert and skip plates 2 and 3.
+- **Individual parts** — Disable any objects you do not need on plate 1. Leave the others in their saved positions. Only print the saddle if routing a DC lead below USB-C.
 
 ## Hardware
 
-- **Both trays** — Four 18 mm M3 standoffs, board fasteners and a thin, blunt plastic pick for releasing the lid.
-- **Standard tray** — Four M3 × 6 mm 90° countersunk screws. For an internal DC lead, add one 2.5 mm nylon cable tie and one saddle.
-- **DFR1250 tray** — Four M3 × 20 mm screws, the four printed spacers and independent restraint for any internal DC lead.
+- Four 18 mm M3 standoffs, board fasteners and a thin, blunt plastic pick for releasing the lid.
+- Four M3 × 6 mm 90° countersunk screws.
+- For an internal DC lead, one 2.5 mm nylon cable tie. Check the two Ethernet-end standoffs fit the 4.90 mm hex sockets before tightening anything.
 
 Check [plug sizes](#ports-and-cooling) and, for the two-post saddle, [post width](Twin_saddle.md#check-the-hardware) before printing. Test the [lid](#check-the-lid-fit) and [grid mount](#test-the-opengrid-insert) on the empty tray before installing electronics.
 
 ## Print setup
 
-The saved projects target a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bambu PETG Translucent** and a **textured PEI plate**. Confirm those choices before sending the print. One spool covers the whole case.
+The project targets a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bambu PETG Translucent** and a **textured PEI plate**. Confirm those choices before sending the print. One spool covers the whole case.
 
 | Setting | Saved value |
 | --- | --- |
@@ -55,7 +46,7 @@ The saved projects target a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bamb
 | Speeds | 22 mm/s on layer one, 25 mm/s outer walls, 30 mm/s inner walls and fill |
 | Case fill | 100% aligned rectilinear at 0° with zero separate top and bottom shell layers |
 | Insert override | 25% grid fill, 5 top and 3 bottom layers, 0.42 mm outer lines |
-| Adhesion | No supports. Only the four small spacers have brims |
+| Adhesion | No supports or brims |
 
 **Keep 100% fill and zero separate shell layers together on the case.** They produce four aligned solid layers across the 0.8 mm face. The engraved areas keep 1 mm of stock before engraving. Broad side panels are 0.86 mm thick. The 1.4 mm grille is integral to the lid. Expect a frosted finish on the bed-facing surface.
 
@@ -76,21 +67,11 @@ The saved projects target a **Bambu Lab A1 mini**, the **0.4 mm nozzle**, **Bamb
 
 ## DC cable exit
 
-For the **two-post saddle**, follow the [closed-hex installation steps](Twin_saddle.md#fit-the-saddle). Both saddles fit only the standard tray. Check polarity against the [IOTA power guide](https://docs.lattepanda.com/content/iota_edition/powering/) before applying power.
+The [two-post saddle](Twin_saddle.md#fit-the-saddle) spans the Ethernet and USB-C posts. Test both posts by hand in the closed hex sockets. They are sized for about **4.76 mm across flats**. A 5 mm across-flats post is too wide.
 
-For the **single-post saddle**, use one **2.5 mm nylon cable tie** around the heat-shrunk pair. The saddle rests on the insert. Its tab fits the small slot under USB-C and its ring surrounds the corner post. A straight pull bears on the tray wall. Leave slack at the board connector and keep the sleeve clear of the USB-C socket. See [page 5](Build_guide.pdf#page=5).
+Seat the insert, thread a 2.5 mm nylon tie through the saddle and slide the tab into the slot below USB-C. Keep the bridge flat. Seat both posts directly on the insert through the sockets. Feed the plug through the empty USB-C opening before installing the board. Tie the sleeved pair flat with the tie head on the microSD side. Leave slack inside and gently pull the disconnected lead to check for slip or lift. See [page 5](Build_guide.pdf#page=5) and check polarity against the [IOTA power guide](https://docs.lattepanda.com/content/iota_edition/powering/) before applying power.
 
-<p>
-  <img src="Views/Key.png" width="46%" alt="Saddle seated at the USB-C corner before installing the standoff">
-  <img src="Views/Saddle.png" width="50%" alt="A tie through the printed saddle holds the flat cable with the head towards microSD">
-</p>
-
-1. Disconnect power. Complete [assembly step 1](#assemble-and-mount) first, including the empty-tray lid test and insert installation. Thread the tie through the saddle from the microSD side, leaving the loop open. Slide the small foot tab into the slot at floor level. Fit the USB-C corner standoff through the ring onto the insert and start its screw from below. The ring goes **around** the post. Use an M3 × 6 mm screw and an 18 mm standoff. Fit the remaining three standoffs.
-2. Feed the assembled JST plug from outside through the empty USB-C window, wide edge parallel to the board. Lay the sleeved pair flat on the saddle. Allow enough slack to connect, tilt and later lift the board. Check the actual bend before tightening the tie.
-3. Seat the tie head low on the microSD side. Snug the tie by hand over the sleeve and trim the tail flush. Avoid marking or flattening the insulation. With the board disconnected, pull gently on the outside lead. If the sleeve or wires slip, or the saddle lifts, stop and correct the fit.
-4. Connect the fan and DC lead, then tilt the board in jack first. Check for clearance at the socket, the post and the tie head. The board should rest flat. For removal disconnect power, lift the board and unplug the lead. Remove the tie before withdrawing the cable.
-
-**Fit limits.** The 11.30 × 5.92 mm window clears a 10.2 × 5.0 mm rectangular gauge. The 5.4 mm wide flat-bottomed extension was checked with a rounded 4.8 × 2.8 mm sleeve. The 7 mm ring was checked with a standoff measuring 6.5 mm across its widest points. Use a mini tie up to 1.1 mm thick with a head within 5 × 5 × 5.8 mm. Verify the physical fit before use. Pull resistance, cable flexibility and printed tolerances remain untested. The DFR1250 tray has a round cable exit and needs independent restraint.
+**Fit limits.** The 11.30 × 5.92 mm window clears a 10.2 × 5.0 mm rectangular gauge. The 5.4 mm wide exit clears a rounded 4.8 × 2.8 mm flat sleeve. Use a tie up to 1.1 mm thick with a head within 5 × 5 × 5.8 mm. Verify cable clearance, post fit and pull resistance on your print.
 
 ## Test the openGrid insert
 
@@ -122,15 +103,13 @@ At 10° of tilt the lower tips clear a flat panel by **3.17 mm** while the upper
 ### Swap the insert
 
 1. Disconnect power and external cables. Take the case off the grid and [release the lid](#check-the-lid-fit). Undo the board fasteners. Lift the USB end first, disconnect the internal leads as you lift and ease the jack out of its opening.
-2. Remove the four countersunk screws from underneath and lift out the standoffs. Free the DC saddle or expansion board and spacers if fitted. Keep the hardware in order. Press both side clips inward and lift the insert out from inside the tray.
+2. Remove the four countersunk screws from underneath and lift out the standoffs. Free the DC saddle if fitted. Keep the hardware in order. Press both side clips inward and lift the insert out from inside the tray.
 3. Seat the chosen insert from inside, arrow towards Ethernet. Check that both clips return, the plate sits flat and all four holes line up. Check the fit on the grid with the empty tray, then [refit the hardware, board and lid](#assemble-and-mount) and repeat the button, lid and fan checks.
 
 ## Assemble and mount
 
 1. Disconnect power. [Test the lid on the empty tray](#check-the-lid-fit), remove it and [fit and test the insert](#test-the-opengrid-insert). Take the tray off the panel before fitting the posts.
-2. Choose the hardware for your tray before installing the 18 mm standoffs.
-   - **Standard tray** — For internal DC power, [fit the saddle before the corner post](#dc-cable-exit). Start four M3 × 6 mm 90° countersunk screws from underneath into the standoffs on the insert ears.
-   - **DFR1250 tray** — Remove the spacer brims. Place two 13.4 mm spacers under the 1.6 mm expansion board on the HDMI and USB-C side and two 15 mm spacers opposite. Use M3 × 20 mm screws through the stack and verify thread engagement in the standoffs. Check the ribbon and populated SSD separately. This tray needs its own cable restraint.
+2. For internal DC power, [fit the saddle](#dc-cable-exit) before fitting the posts. Start four M3 × 6 mm countersunk screws from below into the 18 mm standoffs. Check that all four posts rest on the insert and tighten evenly by hand.
 3. With all four posts in place, connect the fan and any internal DC lead. Point the fins towards Ethernet. Raise the USB end about 16°, guide the jack just below the centre of its hole and gently lower the USB end while guiding the board towards Ethernet. If the jack catches, withdraw the board and check the upper edge of the round opening for sag. Lightly remove any stray plastic with the electronics out. Never force the tilt. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
 4. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
 5. Align the lid exhaust with Ethernet. [Repeat the lid tests with the board installed](#check-the-lid-fit), repeat the button check and verify fan clearance. Follow the mounting steps for the [straight-entry insert](#straight-entry-insert) or [hook-first insert](#hook-first-insert) and support the tray during removal.
@@ -152,48 +131,34 @@ Use firm, steady pressure and check that each hook springs back when you remove 
 
 ## Rebuild the design
 
-From the repository root, use Python 3.13 to generate all nine parts and check their fit. Generated files go in `build/`.
+From the repository root, use Python 3.13 to generate all five parts and the editable 3MF in `build/`.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r Source/requirements.txt
-python Source/sweep.py Tray Lid Grid Straight Expansion Twin
+python Source/sweep.py
+python Source/project.py
+python Source/check_project.py
 python Source/check_fit.py
 python Source/check_straight.py
 python Source/check_twin.py
 ```
 
-With no arguments, [sweep.py](Source/sweep.py) builds the seven parts in `Tray Lid Grid Expansion`. The tray job includes the single-post saddle. The expansion job includes both spacer sizes. STEP files use assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expansion assembly. STLs use print coordinates.
+[sweep.py](Source/sweep.py) accepts individual part names `Tray`, `Lid`, `Grid`, `Straight` and `Twin`. STEP files use assembly coordinates with +X towards Ethernet. STLs use print coordinates.
 
-[project.py](Source/project.py) reads the rebuilt STLs, checks that the parts fit on the bed and writes new meshes and thumbnails using the [hook-first project](Bambu_Studio/IOTA_Case_A1_mini.3mf) as its settings and placement template.
-
-| To package | Run |
-| --- | --- |
-| Hook-first case | `python Source/project.py` |
-| Straight-entry case | `python Source/project.py --straight` |
-| Case with two-post saddle | `python Source/project.py --twin` |
-| Hook-first insert | `python Source/project.py --grid-only` |
-| Straight-entry insert | `python Source/project.py --straight-only` |
-| Two-post saddle | `python Source/project.py --twin-only` |
-| Centred spare lid | `python Source/project.py --lid-only` |
-
-See [credits and dependencies](CREDITS.md) for the [snap meshes and OpenSCAD source](Source/snaps/) and [grid fit tests](Grid_flex.md) for the simulation commands. Slice the projects in Bambu Studio after each rebuild, then [check the toolpaths](#check-a-bambu-studio-slice).
-
-The three complete projects, two standalone inserts, standalone two-post saddle and spare lid have been sliced in Bambu Studio. The CAD checks verify that a straight lift encounters the flat stops and a depressed hook clears them. They also check the guide faces, switch gaps, pick access, the insert’s straight drop, sampled angled board entry, latch engagement, the jack, four head sizes, standoff clearance and straight and flared cable housings. They do not predict print tolerances, grip force, fatigue or cooling performance.
+[project.py](Source/project.py) uses the supplied 3MF as its settings and placement template, checks the bed layout and refreshes all meshes and thumbnails. [check_project.py](Source/check_project.py) checks the published project against the supplied STLs. When publishing changes, update the project, STLs and STEP models together. See [credits and dependencies](CREDITS.md) for the snap meshes and [grid fit tests](Grid_flex.md) for the simulation commands.
 
 ### Check a Bambu Studio slice
 
-Export plain G-code with the saved placement, 0.20 mm layers and stock line widths. Keep arc fitting off.
+Slice all three plates with the saved placement and settings. Export plain G-code, then run the following checks.
 
-| Part | Project and plate | Command |
-| --- | --- | --- |
-| Straight-entry insert | Standalone straight-entry project, plate 1 | `python Source/check_straight.py --gcode path/to/plate_1.gcode` |
-| Straight-entry insert | Complete straight-entry project, plate 2 | `python Source/check_straight.py --gcode path/to/plate_2.gcode` |
-| Lid | Any three-plate case project, plate 1 | `python Source/check_slice.py path/to/plate_1.gcode` |
-| Lid | Centred spare lid project, plate 1 | `python Source/check_slice.py path/to/plate_1.gcode --lid-only` |
+```sh
+python Source/check_slice.py path/to/plate_1.gcode
+python Source/check_straight.py --gcode path/to/plate_2.gcode
+```
 
-Keep the straight-entry insert centred at X = 90 mm, Y = 90 mm with the Full lower snaps on the left of the plate. The checker uses the rebuilt STEP and checks the sliced pad outline and a lower snap crest before probing both side clips and all ten spring slots. The lid check verifies the lid placement and compares extrusion centre lines with the hook slots on the three recessed layers and the next 39 layers through the seam. It also checks for a printed edge on each side of each hook. Check the printed part separately for stringing or stuck hooks.
+The lid check probes all four hook slots. The straight-entry check verifies the pad outline and lower snap crest before probing both side clips and all ten spring slots. Check for stringing and test retention on the printed parts.
 
 ## Licence
 

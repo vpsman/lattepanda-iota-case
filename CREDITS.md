@@ -14,9 +14,9 @@ The three library files in [Source/snaps/lib](Source/snaps/lib/) match upstream 
 
 The [OpenSCAD wrapper](Source/snaps/snap.scad) generates the directional and symmetric 6.8 mm source profiles without face text. The meshes are tessellated and cleaned.
 
-For the [hook-first insert](Print/03_Grid.stl), the [case generator](Source/sweep.py) sets the upper directional hook face back by 0.14 mm and adds a sloped heel and lateral guide. Both lower snaps use the complete Full symmetric input mesh, including all four springs and the removal notch. The profiles are joined to the insert on 1.2 mm pads. This geometry appears in the [STEP](CAD/03_Grid.step), plate 2 of the [hook-first](Bambu_Studio/IOTA_Case_A1_mini.3mf) and [two-post](Bambu_Studio/IOTA_Case_Twin_Closed_A1_mini.3mf) projects and the [single-plate project](Bambu_Studio/IOTA_Grid_Full_6_8_A1_mini.3mf).
+For the [hook-first insert](Print/03_Grid.stl), the [case generator](Source/sweep.py) sets the upper directional hook face back by 0.14 mm and adds a sloped heel and lateral guide. Both lower snaps use the complete Full symmetric input mesh, including all four springs and the removal notch. The profiles are joined to the insert on 1.2 mm pads. This geometry appears in the [STEP](CAD/03_Grid.step) and on plate 3 of the [case project](Bambu_Studio/IOTA_Case_A1_mini.3mf).
 
-The separate [straight-entry insert](Print/03_Grid_Straight.stl), [STEP](CAD/03_Grid_Straight.step), [single-plate project](Bambu_Studio/IOTA_Grid_Straight_Full_A1_mini.3mf) and [three-plate project](Bambu_Studio/IOTA_Case_Straight_A1_mini.3mf) use the same CC BY 4.0 symmetric source. Each upper catch retains one spring face and its anchors with a new spine, tapered heel and side guide. Both lower snaps use the complete symmetric profile. Both rows sit on 2 mm pads.
+The [straight-entry insert](Print/03_Grid_Straight.stl), its [STEP model](CAD/03_Grid_Straight.step) and plate 2 of the same project use the same CC BY 4.0 symmetric source. Each upper catch retains one spring face and its anchors with a new spine, tapered heel and side guide. Both lower snaps use the complete symmetric profile. Both rows sit on 2 mm pads.
 
 The four-cell fit gauge uses [openGrid cell dimensions documented by morganp](https://github.com/morganp/OpenSCAD_opengrid#the-interface-in-numbers).
 

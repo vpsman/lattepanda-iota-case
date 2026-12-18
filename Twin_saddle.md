@@ -1,20 +1,14 @@
 # Two-post DC saddle for the LattePanda IOTA case
 
-[Full three-plate A1 mini project](Bambu_Studio/IOTA_Case_Twin_Closed_A1_mini.3mf) · [Saddle only](Bambu_Studio/IOTA_Twin_Closed_A1_mini.3mf) · [STL](Print/05_Twin.stl) · [STEP](CAD/05_Twin.step)
+[A1 mini project](Bambu_Studio/IOTA_Case_A1_mini.3mf) · [STL](Print/05_Twin.stl) · [STEP](CAD/05_Twin.step)
 
-Use this saddle with the **standard tray** and either [openGrid insert](README.md#test-the-opengrid-insert). Its closed hex sockets locate the cable seat on both posts at the Ethernet end. The DFR1250 tray has a round exit and needs separate restraint.
+The saddle spans both posts at the Ethernet end and works with either [openGrid insert](README.md#test-the-opengrid-insert).
 
 ## Choose what to print
 
-Open the 3MF as a project in Bambu Studio. It uses the A1 mini with a 0.4 mm nozzle, Bambu PETG Translucent, textured PEI and 0.20 mm layers. For hook-first mounting, print plates 1 and 2. For straight entry, print plate 1 here and use the [straight-entry insert project](Bambu_Studio/IOTA_Grid_Straight_Full_A1_mini.3mf) for the insert.
+Open the 3MF as a project in Bambu Studio. Use plate 1 for the case and choose either plate 2 for straight entry or plate 3 for hook-first mounting. See [plate settings and estimates](README.md#choose-your-plates).
 
-| Plate | Contents | Estimate | PETG |
-| --- | --- | ---: | ---: |
-| 1 | Standard tray, Sweep lid and closed-hex saddle | 3 h 50 min | 29.84 g |
-| 2 | [openGrid Full insert, 6.8 mm lower snaps](README.md#hook-first-insert) | 2 h 20 min | 20.71 g |
-| 3 | Optional DFR1250 tray and four spacers | 3 h 01 min | 21.42 g |
-
-For an existing standard build, print just the saddle. Disable the tray and lid on plate 1 or use the saddle-only project (19 minutes, 1.33 g). Keep the web flat on the bed and the cable seat up. Leave supports off.
+For the saddle alone, disable the tray and lid on plate 1. Keep the bridge flat on the bed and the cable seat up. Leave supports off.
 
 ## Check the hardware
 
@@ -35,13 +29,4 @@ The [illustrated guide](Build_guide.pdf#page=5) shows the cable route. Follow th
 
 ## Rebuild
 
-From the repository root with the [project dependencies](Source/requirements.txt) installed, run the following commands. The first command regenerates the standard parts and the two-post saddle.
-
-```sh
-python Source/sweep.py Tray Lid Grid Expansion Twin
-python Source/project.py --twin
-python Source/project.py --twin-only
-python Source/check_twin.py
-```
-
-After slicing the full project, run `python Source/check_slice.py path/to/plate_1.gcode` to check the lid slots.
+Follow the [case rebuild steps](README.md#rebuild-the-design). To regenerate just the saddle, run `python Source/sweep.py Twin` and `python Source/check_twin.py`.
