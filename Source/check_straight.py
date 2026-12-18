@@ -2,11 +2,10 @@
 import argparse
 from pathlib import Path
 
-from shapely.geometry import LineString, MultiLineString, Point
-
 import sweep as s
 from check_fit import check_drop, check_insert, check_screws, grid_gauges, load
 from check_slice import extrusions
+from shapely.geometry import LineString, MultiLineString, Point
 
 
 def check_assembly(insert):
@@ -15,12 +14,11 @@ def check_assembly(insert):
     inside = insert.intersect(s.box(0, 0, 100, 80, 0, 3))
     hook_first = load("03_Grid", s.ROOT / "CAD").intersect(s.box(0, 0, 100, 80, 0, 3))
     assert inside.cut(hook_first).Volume() + hook_first.cut(inside).Volume() < 1e-5
-    for name in ("01_Tray", "Tray_M2"):
-        tray = load(name, s.ROOT / "CAD")
-        check_drop(tray, insert)
-        check_insert(tray, insert)
-        check_screws(tray, insert)
-    print("Both trays fit. Plate, ears, screw seats and side clips match the hook-first insert.")
+    tray = load("01_Tray", s.ROOT / "CAD")
+    check_drop(tray, insert)
+    check_insert(tray, insert)
+    check_screws(tray, insert)
+    print("Tray fits. Plate, ears, screw seats and side clips match the hook-first insert.")
 
 
 def check_alignment(grid, cores):
@@ -120,7 +118,7 @@ def check_paths(path):
         for x, y in s.SNAPS:
             faces = [(1, 0)] if x > 0 else [(1, 0), (-1, 0), (0, 1), (0, -1)]
             for dx, dy in faces:
-                def point(k, radius=11.4):
+                def point(k, radius=11.4, x=x, y=y, dx=dx, dy=dy):
                     return 90+x+radius*dx+k*dy, 90-y+radius*dy+k*dx
 
                 where = (z, x, y, dx, dy)
@@ -137,7 +135,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--gcode", type=Path,
-        help="Straight-entry insert G-code from standalone plate 1 or complete project plate 2",
+        help="Straight-entry insert G-code from plate 2",
     )
     args = parser.parse_args()
     if args.gcode:

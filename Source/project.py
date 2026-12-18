@@ -1,12 +1,10 @@
 """Repack the three plates using the editable Bambu project as the settings template.
 
-Run sweep.py first. This preserves per-object settings, including the four sleeve
-brims, and never writes into the original project. It does not generate G-code.
+Run sweep.py first. Preserve the two insert overrides and write a new file
+under build/. The project stays editable and contains no G-code.
 """
 
-import argparse
 import io
-import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -76,196 +74,50 @@ def draw_part(image, mesh):
         draw.polygon(list(map(tuple, xy[i])), fill=tuple(int(v * light) for v in (182, 218, 221)))
 
 
-def keep_one(data, model, settings, filename, label, description):
-    """Centre a single accessory on plate one, retaining its stock print settings."""
-    obj = next(
-        obj
-        for obj in settings.findall("object")
-        if meta(obj.find("part"), "source_file").get("value") == filename
-    )
-    uid = obj.get("id")
-    part_id = obj.find("part").get("id")
-    selected = next(
-        item for item in settings.findall("plate/model_instance")
-        if meta(item, "object_id").get("value") == uid
-    )
-    plate, *others = settings.findall("plate")
-    for other in others:
-        settings.remove(other)
-        i = meta(other, "plater_id").get("value")
-        for suffix in ("", "_small"):
-            del data[f"Metadata/plate_{i}{suffix}.png"]
-    for instance in plate.findall("model_instance"):
-        plate.remove(instance)
-    plate.append(selected)
-    meta(plate, "plater_name").set("value", label)
-    cuts = ET.fromstring(data["Metadata/cut_information.xml"])
-    for parent, key, keep in (
-        (model.find("{*}resources"), "id", uid),
-        (model.find("{*}build"), "objectid", uid),
-        (settings, "id", uid),
-        (cuts, "id", part_id),
-    ):
-        for node in list(parent):
-            if node.get(key) not in (None, keep):
-                parent.remove(node)
-    data["Metadata/cut_information.xml"] = xml(cuts)
-    model.find(".//{*}item").set("transform", "1 0 0 0 1 0 0 0 1 90 90 0")
-    path = model.find(".//{*}component").get(f"{{{PROD}}}path")
-    relfile = "3D/_rels/3dmodel.model.rels"
-    rels = ET.fromstring(data[relfile])
-    for rel in list(rels):
-        if rel.get("Target") != path:
-            del data[rel.get("Target").lstrip("/")]
-            rels.remove(rel)
-    # Bambu Studio expects unprefixed relationship elements.
-    ET.register_namespace("", "http://schemas.openxmlformats.org/package/2006/relationships")
-    data[relfile] = xml(rels)
-    ET.register_namespace("", CORE)
-    sequence = json.loads(data["Metadata/filament_sequence.json"])
-    data["Metadata/filament_sequence.json"] = json.dumps({"plate_1": sequence["plate_1"]})
-    config = json.loads(data["Metadata/project_settings.config"])
-    for field in ("wipe_tower_x", "wipe_tower_y"):
-        config[field] = config[field][:1]
-    data["Metadata/project_settings.config"] = json.dumps(config, indent=4)
-    for name in ("Description", "ProfileDescription"):
-        model.find(f"{{*}}metadata[@name='{name}']").text = description
+PLATES = (
+    ("Case + two-post DC saddle", ("01_Tray.stl", "02_Sweep.stl", "05_Twin.stl")),
+    ("Straight entry - choose one insert", ("03_Grid_Straight.stl",)),
+    ("Hook first - choose one insert", ("03_Grid.stl",)),
+)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    single = parser.add_mutually_exclusive_group()
-    single.add_argument(
-        "--twin", action="store_true", help="Full three plates with closed-hex saddle"
-    )
-    single.add_argument(
-        "--twin-only", action="store_true", help="Closed-hex two-post DC saddle only"
-    )
-    single.add_argument(
-        "--lid-only",
-        action="store_true",
-        help="Package a spare lid for either tray",
-    )
-    single.add_argument(
-        "--grid-only", action="store_true", help="Full 6.8 mm openGrid insert only"
-    )
-    single.add_argument("--straight", action="store_true", help="Three plates with straight-entry Full insert")
-    single.add_argument("--straight-only", action="store_true", help="Straight-entry Full insert only")
-    args = parser.parse_args()
     with ZipFile(TEMPLATE) as template:
         data = {name: template.read(name) for name in template.namelist()}
     model = ET.fromstring(data["3D/3dmodel.model"])
     settings = ET.fromstring(data["Metadata/model_settings.config"])
-    title = "LattePanda IOTA case · Hook first"
-    meta(settings.findall("plate")[2], "plater_name").set("value", "DFR1250 tray + spacers")
-    filename_out = TEMPLATE.name
-    origins = ORIGINS
-    if args.twin or args.twin_only:
-        label = "Two-post DC saddle - 4.90 mm closed hex"
-        description = (
-            "Standard tray only. Use two 18 mm M3 posts, estimated 4.76 mm "
-            "across flats, and one 2.5 mm cable tie. Test both posts by hand first. "
-            "Fit the tab under USB-C before installing the USB-C and Ethernet posts."
-        )
-        if args.twin_only:
-            model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-15"
-            title = "LattePanda IOTA · Two-post DC saddle"
-            filename_out = "IOTA_Twin_Closed_A1_mini.3mf"
-            origins = ORIGINS[:1]
-            keep_one(data, model, settings, "04_Saddle.stl", label, description)
-        else:
-            title += " · Two-post DC saddle"
-            filename_out = "IOTA_Case_Twin_Closed_A1_mini.3mf"
-            meta(settings.find("plate"), "plater_name").set(
-                "value", "Tray + two-post saddle + lid"
-            )
-            for name in ("Description", "ProfileDescription"):
-                field = model.find(f"{{*}}metadata[@name='{name}']")
-                field.text = (field.text or "").replace("optional DC saddle", "two-post DC saddle")
-                field.text += " " + description
-        part = next(part for part in settings.findall("object/part")
-                    if meta(part, "source_file").get("value") == "04_Saddle.stl")
-        meta(part, "source_file").set("value", "05_Twin.stl")
-    elif args.straight or args.straight_only:
-        title = "LattePanda IOTA case · Straight entry"
-        model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-18"
-        label = "Straight entry - openGrid Full"
-        description = (
-            "Seat the insert with the arrow towards Ethernet. Align all four tips squarely "
-            "and press towards the panel evenly. Check all four catches before loading. "
-            "Two single-spring upper catches and two stock 6.8 mm Full lower snaps. "
-            "Adapted from mitufy https://github.com/mitufy/opengrid-projects "
-            "under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ for openGrid by David D."
-        )
-        if args.straight_only:
-            title = "LattePanda IOTA · Straight-entry openGrid insert"
-            filename_out = "IOTA_Grid_Straight_Full_A1_mini.3mf"
-            origins = ORIGINS[:1]
-            keep_one(
-                data, model, settings, "03_Grid.stl", label,
-                "Insert only. Print snaps up. " + description,
-            )
-        else:
-            filename_out = "IOTA_Case_Straight_A1_mini.3mf"
-            meta(settings.findall("plate")[1], "plater_name").set("value", label)
-            for name in ("Description", "ProfileDescription"):
-                model.find(f"{{*}}metadata[@name='{name}']").text = (
-                    "Plate 1 contains the standard tray, DC saddle and lid. "
-                    "Plate 2 contains the straight-entry openGrid insert. "
-                    "Plate 3 contains the optional DFR1250 tray and four spacers. "
-                    "Keep the saved orientations. " + description
-                )
-        part = next(part for part in settings.findall("object/part")
-                    if meta(part, "source_file").get("value") == "03_Grid.stl")
-        meta(part, "source_file").set("value", "03_Grid_Straight.stl")
-    elif args.grid_only:
-        title = "LattePanda IOTA · Hook-first openGrid insert"
-        filename_out = "IOTA_Grid_Full_6_8_A1_mini.3mf"
-        origins = ORIGINS[:1]
-        keep_one(
-            data, model, settings, "03_Grid.stl", "openGrid Full - 6.8 mm lower snaps",
-            "Standard 6.8 mm openGrid. Test the empty tray first with Ethernet up. "
-            "Two 1.2 mm pads space the case off the grid. Print snaps up. "
-            "Tilt the USB edge out about 16 mm, engage the upper hooks, slide up about 1 mm, "
-            "ease off the upward pressure and press the bottom in. "
-            "Modified upper hooks and stock 6.8 mm symmetric lower snaps. "
-            "Adapted from mitufy https://github.com/mitufy/opengrid-projects "
-            "under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ "
-            "for openGrid by David D.",
-        )
-    elif args.lid_only:
-        model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-14"
-        keep_one(
-            data,
-            model,
-            settings,
-            "02_Sweep.stl",
-            "Sweep lid only",
-            "27 mm hub. Spare lid for either tray. Print grille down.",
-        )
-        title = "LattePanda IOTA · Sweep lid"
-        filename_out = "IOTA_Sweep_Lid_only.3mf"
-        origins = ORIGINS[:1]
-    else:
-        meta(settings.find("plate"), "plater_name").set(
-            "value", "Tray + DC saddle + lid"
-        )
-    model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
+    description = (
+        "Plate 1 contains the tray, Sweep lid and two-post DC saddle. Test the 4.90 mm "
+        "hex sockets on both posts by hand. Choose ONE openGrid Full insert. "
+        "Plate 2 presses straight in. Plate 3 hooks in at the top first. "
+        "Point the arrow and cooler exhaust towards Ethernet. "
+        "Adapted from mitufy https://github.com/mitufy/opengrid-projects "
+        "under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ "
+        "for openGrid by David D. Modified upper catches and raised pads with "
+        "standard 6.8 mm symmetric lower snaps."
+    )
+    for name in ("Description", "ProfileDescription"):
+        model.find(f"{{*}}metadata[@name='{name}']").text = description
+    model.find("{*}metadata[@name='Title']").text = "LattePanda IOTA case | A1 mini"
+    model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-18"
     names = {
-        "03_Grid_Straight.stl": "Straight entry - openGrid Full",
-        "02_Sweep.stl": "Sweep lid - 27 mm hub",
         "01_Tray.stl": "Standard tray",
+        "02_Sweep.stl": "Sweep lid - 27 mm hub",
+        "03_Grid_Straight.stl": "Straight entry - openGrid Full",
+        "03_Grid.stl": "Hook first - openGrid Full",
         "05_Twin.stl": "Two-post DC saddle - 4.90 mm closed hex",
-        "04_Saddle.stl": "DC saddle - 2.5 mm cable tie",
-        "Tray_M2.stl": "DFR1250 tray +15 mm",
     }
-    for i, (plate, origin) in enumerate(zip(settings.findall("plate"), origins, strict=True), 1):
+    layout = zip(settings.findall("plate"), ORIGINS, PLATES, strict=True)
+    for i, (plate, origin, (label, expected)) in enumerate(layout, 1):
+        meta(plate, "plater_name").set("value", label)
+        files = []
         image = Image.new("RGB", (1440, 1440), "#142c39")
         boxes = []
         for instance in plate.findall("model_instance"):
             uid = meta(instance, "object_id").get("value")
             obj = settings.find(f"object[@id='{uid}']")
             filename = meta(obj.find("part"), "source_file").get("value")
+            files.append(filename)
             if filename in names:
                 for node in (obj, obj.find("part")):
                     meta(node, "name").set("value", names[filename])
@@ -288,13 +140,15 @@ def main():
                 raise ValueError(f"Plate {i}: overlapping part bounds at {filename}")
             boxes.append((lo, hi))
             draw_part(image, mesh)
+        if sorted(files) != sorted(expected):
+            raise ValueError(f"Plate {i} requires {expected}, found {files}")
         for suffix, size in [("", 512), ("_small", 128)]:
             buf = io.BytesIO()
             image.resize((size, size), Image.Resampling.LANCZOS).save(buf, format="PNG")
             data[f"Metadata/plate_{i}{suffix}.png"] = buf.getvalue()
     data["3D/3dmodel.model"] = xml(model)
     data["Metadata/model_settings.config"] = xml(settings)
-    path = BUILD / filename_out
+    path = BUILD / TEMPLATE.name
     with ZipFile(path, "w", ZIP_DEFLATED, compresslevel=7) as output:
         for name, body in data.items():
             output.writestr(name, body)

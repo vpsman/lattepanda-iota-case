@@ -385,8 +385,7 @@ def tie_envelope():
 
 def stepped_bore():
     """Ideal 0.20 mm slices of the 6 mm opening, before sag or shrinkage."""
-    # Both trays bridge at Z=21.40 relative to the standard floor. The
-    # expansion adds 75 whole layers. Include the stair edges below the
+    # The tray bridges at Z=21.40. Include the stair edges below the
     # bridge, since they can be closer to the barrel than the bridge itself.
     assert abs(s.BORE_Z + s.JACK_R - 21.40) < 1e-6
     assert abs(s.BORE_Z - s.JACK_R - 15.40) < 1e-6
@@ -410,7 +409,7 @@ def stepped_bore():
     )
 
 
-def check_entry(tray, expansion=False):
+def check_entry(tray):
     """Lower the USB end while sliding the jack into the closed bore.
 
     Sample poses in the assembly coordinate system. The standoffs have
@@ -424,9 +423,7 @@ def check_entry(tray, expansion=False):
     cooler = s.box(42, 0, 3, 69, 24.5, 6.15)
     stack = s.box(-42.4, -20.37, 3.0, 13.0, 4.835, 14.27)
     usb_c = s.box(39, 22.23, 10, 9.4, 17.07, 3.33)
-    sleeve = cq.Solid.makeCylinder(2.70, 21, (30, 22.23, 12.40), (1, 0, 0))
-    if not expansion:
-        sleeve = cq.Compound.makeCompound([flat_lead(), tie_envelope(), load("04_Saddle")])
+    sleeve = cq.Compound.makeCompound([flat_lead(), tie_envelope(), load("05_Twin")])
     poses = [
         (16, -2.35, 0.25),
         (16, -1.75, 0.08),
@@ -509,47 +506,30 @@ def check_controls(tray):
     print("Both switch noses have 0.4 mm nominal clearance.")
 
 
-def check_dc_exit(tray, expansion=False):
+def check_dc_exit(tray):
     # A straight sweep of a rectangular PH housing through the EMPTY tray.
     # No corner fillet is assumed on the housing. Allow for the standoff.
     plug = s.box(42, 22.23, 20, 10.2, 16.14, 5.0)
     post = s.cyl(40.5, 31.5, 3.25, 2.4, 18)
     assert tray.distance(plug) > 0.24 and post.distance(plug) > 0.9
-    if not expansion:
-        saddle = load("04_Saddle")
-        assert saddle.distance(post) > 0.249
-        assert saddle.distance(plug) > 4
-        # Slide into the floor keyway before fitting the corner standoff.
-        for dx in (-2, -1, -0.5, 0):
-            part = saddle.translate((dx, 0, 0))
-            assert part.intersect(tray).Volume() < 1e-6
-        assert abs(saddle.BoundingBox().zmin - load("03_Grid").BoundingBox().zmax) < 1e-5
-        # Hard stops on outward pull and upward tilt.
-        for delta in ((0.35, 0, 0), (0, 0, 0.55)):
-            assert saddle.translate(delta).intersect(tray).Volume() > 0.15
-        assert tray.distance(flat_lead(5.64)) > 0.29
-        assert saddle.intersect(flat_lead(5.64)).Volume() < 1e-6
-        assert saddle.distance(tie_envelope()) > 0.29
-        assert tray.distance(tie_envelope()) > 1
-        print("Flat lead, PH housing, saddle, tie gauges, floor key and post clear.")
-        return
-    # Continuous sweep of the sleeved lead down from the window. This
-    # includes the throat and both edge bevels, not the internal wire bend.
-    path = (
-        cq.Workplane("YZ", origin=(30, 22.23, 12.40))
-        .moveTo(-2.7, 0)
-        .threePointArc((0, -2.7), (2.7, 0))
-        .lineTo(2.7, 6.24)
-        .threePointArc((0, 8.94), (-2.7, 6.24))
-        .close()
-        .extrude(21)
-        .val()
-    )
-    assert tray.distance(path) > 0.24
-    # The parked sleeve must clear the socket as the board enters.
-    sleeve = cq.Solid.makeCylinder(2.70, 21, (30, 22.23, 12.40), (1, 0, 0))
-    assert tray.distance(sleeve) > 0.39
-    print("Empty tray passes a 10.2 x 5.0 mm housing and a 5.4 mm sleeve into its seat.")
+    saddle = load("05_Twin")
+    for y in s.POST_Y:
+        hex_post = s.post_hex(y, s.POST_AF, s.FLOOR, s.STAND)
+        assert saddle.distance(hex_post) > 0.069
+    assert saddle.distance(plug) > 4
+    # Slide into the floor keyway before fitting the corner standoff.
+    for dx in (-2, -1, -0.5, 0):
+        part = saddle.translate((dx, 0, 0))
+        assert part.intersect(tray).Volume() < 1e-6
+    assert abs(saddle.BoundingBox().zmin - load("03_Grid").BoundingBox().zmax) < 1e-5
+    # Hard stops on outward pull and upward tilt.
+    for delta in ((0.35, 0, 0), (0, 0, 0.55)):
+        assert saddle.translate(delta).intersect(tray).Volume() > 0.15
+    assert tray.distance(flat_lead(5.64)) > 0.29
+    assert saddle.intersect(flat_lead(5.64)).Volume() < 1e-6
+    assert saddle.distance(tie_envelope()) > 0.29
+    assert tray.distance(tie_envelope()) > 1
+    print("Flat lead, PH housing, saddle, tie gauges, floor key and post clear.")
 
 
 def check_vent(tray):
@@ -603,22 +583,18 @@ def main():
     check_free_leaves(lid)
     insert = load("03_Grid")
     check_grid(insert)
-    for name, rise in (("01_Tray", 0), ("Tray_M2", 15)):
-        print(name)
-        tray = load(name).translate((0, 0, -rise))
-        check_joint(tray, lid)
-        check_guides(tray, lid)
-        check_controls(tray)
-        check_dc_exit(tray, bool(rise))
-        if rise == 0:
-            check_vent(tray)
-        check_ports(tray, lid)
-        check_end_fit(tray, lid)
-        check_entry(tray, bool(rise))
-        original = tray.translate((0, 0, rise))
-        check_drop(original, insert)
-        check_insert(original, insert)
-        check_screws(original, insert)
+    tray = load("01_Tray")
+    check_joint(tray, lid)
+    check_guides(tray, lid)
+    check_controls(tray)
+    check_dc_exit(tray)
+    check_vent(tray)
+    check_ports(tray, lid)
+    check_end_fit(tray, lid)
+    check_entry(tray)
+    check_drop(tray, insert)
+    check_insert(tray, insert)
+    check_screws(tray, insert)
 
 
 if __name__ == "__main__":

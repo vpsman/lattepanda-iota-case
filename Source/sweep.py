@@ -118,30 +118,18 @@ def opening(sign, limits, rise):
 
 # Pass the complete PH housing through the empty USB-C window first,
 # then slide the sleeve down into this U-shaped seat. Ease both edges.
-DC_Y, DC_Z = 22.23, 12.40
-DC_RADIUS = 3.10  # Round seat retained for the optional expansion tray.
+DC_Y = 22.23
 
 
 def dc_exit(rise):
     def profile(x, flare):
-        if not rise:
-            # 5.4 wide with a flat land between the two R1.1 corners.
-            wire = (
-                c.Workplane("YZ", origin=(x, DC_Y, 14.2))
-                .rect(5.4 + 2 * flare, 6.0 + 2 * flare)
-                .val()
-            )
-            return wire.fillet2D(1.1 + flare, wire.Vertices())
-        r = DC_RADIUS + flare
-        return (
-            c.Workplane("YZ", origin=(x, DC_Y, DC_Z + rise))
-            .moveTo(-r, 5)
-            .lineTo(-r, 0)
-            .threePointArc((0, -r), (r, 0))
-            .lineTo(r, 5)
-            .close()
+        # 5.4 wide with a flat land between the two R1.1 corners.
+        wire = (
+            c.Workplane("YZ", origin=(x, DC_Y, 14.2 + rise))
+            .rect(5.4 + 2 * flare, 6.0 + 2 * flare)
             .val()
         )
+        return wire.fillet2D(1.1 + flare, wire.Vertices())
 
     return c.Solid.makeLoft(
         [
@@ -156,16 +144,10 @@ def dc_exit(rise):
 
 # Standard tray only. A floor-level key under the cable seat prevents the
 # saddle lifting. The post surrounds the original screw without changing its stack.
-def dc_saddle(*, twin=False):
-    # Printed flat, in assembly coordinates. Floor key prints on the bed.
-    if twin:
-        # Join the short cable foot to the USB-C collar.
-        foot = box(40.15, 23.79, 8.7, 9.12, FLOOR, COLLAR_H, 1.25)
-    else:
-        foot = box(40.15, 27.65, 8.7, 16.84, FLOOR, 3.0, 1.25)
-    # The two-post saddle takes up more play in the same 5.6 x 2.4 slot.
-    key = box(44.70, DC_Y, 1.60, 5.26 if twin else 5.0, FLOOR, 2.2 if twin else 2.0, 0.26)
-    # Keep the original cable and tie positions for both variants.
+def dc_saddle():
+    # The USB-C foot locates the cable seat. Both hex posts seat on the insert.
+    foot = box(40.15, 23.79, 8.7, 9.12, FLOOR, COLLAR_H, 1.25)
+    key = box(44.70, DC_Y, 1.60, 5.26, FLOOR, 2.2, 0.26)
     deck = box(40.30, DC_Y, 8.2, 6.0, FLOOR, 9.2, 0.80)
     deck = c.Workplane(obj=deck).faces(">Z").edges().fillet(0.7).val()
     solid = join(foot, [deck, key])
@@ -179,9 +161,6 @@ def dc_saddle(*, twin=False):
         .fillet(0.45)
         .val()
     )
-    if not twin:
-        return cut(solid, [tunnel, cyl(40.5, 31.5, 3.50, 1.8, 12)])
-
     # The low web runs on top of the existing insert, under the ports.
     # Both standoffs still bear directly on the insert through open bores.
     edge = [
@@ -915,10 +894,6 @@ def mark():
     return poly([(0, -1.5), (7, -1.5), (7, -4.5), (13, 0), (7, 4.5), (7, 1.5), (0, 1.5)], -0.4, 0.8)
 
 
-def spacer(h):
-    return cyl(0, 0, 3.25, 0, h).cut(cyl(0, 0, 1.7, -1, h + 2))
-
-
 def snap_profile(name):
     mesh = tm.load(ROOT / "Source" / "snaps" / f"{name}.stl")
     assert mesh.is_volume
@@ -1011,35 +986,29 @@ def main():
         "parts",
         nargs="*",
         metavar="PART",
-        help="Tray, Lid, Grid, Straight, Expansion or Twin (default: standard set)",
+        help="Tray, Lid, Grid, Straight or Twin (default: all)",
     )
     parser.add_argument(
         "--out", type=Path, default=ROOT / "build", help="Output directory (default: build)"
     )
     args = parser.parse_args()
-    available = ("Tray", "Lid", "Grid", "Expansion")
-    choices = (*available, "Twin", "Straight")
+    choices = ("Tray", "Lid", "Grid", "Straight", "Twin")
     for part in args.parts:
         if part not in choices:
             parser.error(f"Unknown part {part!r}. Choose from {', '.join(choices)}.")
     for folder in ("Print", "CAD"):
         (args.out / folder).mkdir(parents=True, exist_ok=True)
-    for part in args.parts or available:
+    for part in args.parts or choices:
         if part == "Twin":
-            save(args.out, "05_Twin", dc_saddle(twin=True), -FLOOR)
+            save(args.out, "05_Twin", dc_saddle(), -FLOOR)
         elif part == "Lid":
             save(args.out, "02_Sweep", lid(), TOP, True)
         elif part == "Tray":
             save(args.out, "01_Tray", lower_shell())
-            save(args.out, "04_Saddle", dc_saddle(), -FLOOR)
         elif part == "Grid":
             save(args.out, "03_Grid", mount(), FLOOR, True)
         elif part == "Straight":
             save(args.out, "03_Grid_Straight", straight_mount(), FLOOR, True)
-        elif part == "Expansion":
-            save(args.out, "Tray_M2", lower_shell(15))
-            for h in (13.4, 15):
-                save(args.out, "Spacer_" + str(h).replace(".", "_"), spacer(h))
 
 
 if __name__ == "__main__":
