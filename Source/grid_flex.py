@@ -141,7 +141,7 @@ def compliance(model, case):
 
 def contacts(xyz, case):
     """Couple a rigid case rotating at the top to local moving lip positions."""
-    if case.layout not in ("full", "stock_flush", "flush"):
+    if case.layout != "full":
         raise ValueError(case.layout)
     xy = xyz - [case.offset, 0]
     x,y = xy.T
@@ -150,13 +150,12 @@ def contacts(xyz, case):
     # Sleeve, grid rib and pad faces are sampled on a 14 mm lattice.
     # Midpoints on a rib bordering a snap are 1.5 mm outside the land.
     inside = (abs(x) <= 42) & (abs(y) <= 28)
-    clearance = np.full(len(x),1.2 if case.layout=="full" else 0.)
-    if case.layout=="full":
-        # The lower pad extends to x=-41.2, |y|=27 and reaches the edges
-        # of the surrounding 3 mm ribs, especially at their intersections.
-        clearance[(x<=-14)&inside] = 0
-        clearance[(x==14)&(abs(y)==14)] = .6
-        clearance[(x==42)&inside] = 0
+    clearance = np.full(len(x), 1.2)
+    # The lower pad extends to x=-41.2, |y|=27 and reaches the edges
+    # of the surrounding 3 mm ribs, especially at their intersections.
+    clearance[(x<=-14)&inside] = 0
+    clearance[(x==14)&(abs(y)==14)] = .6
+    clearance[(x==42)&inside] = 0
     inside[top] = False
     pads = np.where(inside)[0]
     springs = [index[-28+i,j+k] for j in (-14,14)
@@ -212,8 +211,8 @@ def solve(model, case, stop=.5, inc=.025, hand=40, *, footprint=None, push_at=No
     # Both rows reach the back of a nominal Full panel. Also check the
     # wall through the openings. The pad and the panel are separate stops.
     # Use the same linearised pitch about x=42 as the moving lip model.
-    upper = [32., 40.26] if case.layout == "full" else [16.4, 40.4]
-    lower = [-39.89, -15.66] if case.layout == "flush" else [-40.4, -15.6]
+    upper = [32., 40.26]
+    lower = [-40.4, -15.6]
     ratio = (42 - np.array(upper + lower)) / 70
     tips = np.column_stack(((1-ratio[:, None])*modes[top].mean(axis=0), ratio*scale))
     stops = case.gap + np.array([0., 0., case.setback, case.setback])
@@ -247,13 +246,11 @@ def press_cycle(case, stop, inc, hand, modes, M, offsets, drive, tips, stops,
         start_pad, start_rim, compliance_scale = rim_data
     if twist_data is not None:
         roll, twist_scale = twist_data
-    crest = CREST + (.4 if case.layout=="flush" else 0)
-    tip = TIP + (.4 if case.layout=="flush" else 0)
-    interference = RADIUS - 12.5 + case.error - (.06 if case.layout=="flush" else 0)
+    interference = RADIUS - 12.5 + case.error
     # Published dimensions refer to a flat face. g is the gap between
     # the moving lip and the corresponding seat on the insert.
-    start = crest - LIP
-    end = tip - LAND
+    start = CREST - LIP
+    end = TIP - LAND
     ramp = interference/ANGLE
 
     def sliding(g):
@@ -335,9 +332,8 @@ def panel_test(model, case, force=20):
 
 
 def backed_scenarios():
-    # Standard flush original, intermediate trial and current Full insert.
-    for layout, offset in product(("stock_flush", "flush", "full"), (14, -14)):
-        base = Case(layout=layout, offset=offset, gap=0)
+    for offset in (14, -14):
+        base = Case(offset=offset, gap=0)
         yield "direct", base, .5, 40
         yield "compliant", base, .5, 20
         yield "shorter", base, 0, 40
@@ -355,8 +351,6 @@ def scenarios():
         yield "shorter", base, 0, 40
         if support == "raised":
             yield "extra_travel", base, 1, 20
-            yield "flush_stock", replace(base, layout="stock_flush"), .5, 20
-            yield "earlier_trial", replace(base, layout="flush"), .5, 20
     # Change one input at a time. The magnitudes are hypothetical.
     for field, values in [
         ("modulus", (1000, 2500)), ("friction", (0, .30)),
@@ -413,31 +407,25 @@ def lower_shoulder_limits(history):
 def sweep_scenarios():
     """Compare the same stroke across wall gaps and both centre placements."""
     for gap in (0, .25, .5, 1, 1.5, 2, 99):
-        for layout, offset in product(("full", "stock_flush", "flush"), (14, -14)):
-            base = Case(layout=layout, offset=offset, gap=gap)
+        for offset in (14, -14):
+            base = Case(offset=offset, gap=gap)
             yield "compliant", base, .5, 20
             yield "direct", base, .5, 40
-            if gap in (2, 99) and layout == "full":
+            if gap in (2, 99):
                 for support in ("corners", "adjacent"):
                     yield "compliant", replace(base, support=support), .5, 20
 
 
-def sweep_metrics(case, history):
-    # The standard Full lower section is identical on the original and
-    # current plates. The experimental flush trial has a different profile.
+def sweep_metrics(history):
     end = int(np.argmax([a["target"] for a in history]))
     push = history[:end+1]
-    result = dict(peak_lower_mm=max(a["bottom"] for a in push),
-                  peak_row_difference_mm=max(a["bottom"]-a["top"] for a in push),
-                  min_shoulder_margin_mm=None,
-                  min_slide_at_stop_mm=None, max_slide_at_stop_mm=None)
-    if case.layout != "flush":
-        angle, low, high = lower_shoulder_limits(push)
-        # Compare with the recentering path in check_fit.check_grid.
-        slide = np.clip(.05*angle, 0, .2)
-        result.update(min_shoulder_margin_mm=np.minimum(slide-low, high-slide).min(),
-                      min_slide_at_stop_mm=low[-1], max_slide_at_stop_mm=high[-1])
-    return result
+    angle, low, high = lower_shoulder_limits(push)
+    # Compare with the recentering path in check_fit.check_grid.
+    slide = np.clip(.05*angle, 0, .2)
+    return dict(peak_lower_mm=max(a["bottom"] for a in push),
+                peak_row_difference_mm=max(a["bottom"]-a["top"] for a in push),
+                min_shoulder_margin_mm=np.minimum(slide-low, high-slide).min(),
+                min_slide_at_stop_mm=low[-1], max_slide_at_stop_mm=high[-1])
 
 
 def main():
@@ -485,7 +473,7 @@ def main():
                        past_lip_at_stop=loaded["passed"], past_lip_released=released["passed"],
                        relaxed_released=released["relaxed"], final_max_gap_mm=max(released["gaps"]))
             if args.sweep:
-                row.update(sweep_metrics(case, history))
+                row.update(sweep_metrics(history))
             if i == 0:
                 writer = csv.DictWriter(stream, fieldnames=row)
                 writer.writeheader()

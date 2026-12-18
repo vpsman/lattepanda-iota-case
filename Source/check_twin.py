@@ -49,16 +49,16 @@ def main():
         assert screw.distance(free) > 0.94
     print("Closed collars, nominal post fit, rotation stops and screw paths passed.", flush=True)
 
-    # Rigid-body probes for the original rocking motion and sideways swing.
+    # Rigid-body probes for rocking and sideways swing.
     for y, sign in product(s.POST_Y, (-1, 1)):
         pivot = (s.POST_X, y, 0)
         swing = seated.rotate(pivot, (s.POST_X, y, 1), sign)
         assert sum(overlap(swing, post) for post in posts) > 0.1
     tilt = seated.rotate((0, 19.23, s.FLOOR), (1, 19.23, s.FLOOR), 4)
     assert overlap(tilt, insert) > 0.1
-    print("Previous tilt and one-degree swivel probes blocked.", flush=True)
+    print("Four-degree tilt and one-degree swivel probes blocked.", flush=True)
 
-    # Window gauge, flat sleeved lead and tie path from R4.3. Envelope the
+    # Window gauge, flat sleeved lead and tie path for the standard tray. Envelope the
     # full RJ45 body through to the PCB, including the part behind the wall.
     plug = s.box(42, s.DC_Y, 20, 10.2, 16.14, 5)
     assert seated.distance(plug) > 1.5 and tray.distance(plug) > 0.24

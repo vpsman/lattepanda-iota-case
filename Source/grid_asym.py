@@ -61,25 +61,22 @@ def variations():
 
 
 @lru_cache(maxsize=1)
-def setup(divisions, spacing, original):
+def setup(divisions, spacing):
     model = grillage(divisions)
-    rim, pads = faces(spacing, original)
-    matrices = {(key, off): weights(np.vstack((pad, rim)), model[1], off)
-                for key, pad in pads.items() for off in (14, -14)}
-    return model, rim, pads, matrices
+    rim, pad = faces(spacing)
+    matrices = {off: weights(np.vstack((pad, rim)), model[1], off) for off in (14, -14)}
+    return model, rim, pad, matrices
 
 
 def result(job):
-    layout, off, gap, trial, step, divisions, spacing, original = job
-    model, rim, pads, matrices = setup(divisions, spacing, original)
-    case = Case(layout, off, trial.support, gap=gap,
+    off, gap, trial, step, divisions, spacing = job
+    model, rim, pad, matrices = setup(divisions, spacing)
+    case = Case(offset=off, support=trial.support, gap=gap,
                 spring=trial.spring, friction=trial.friction)
     # Opposite corners warp in opposite directions, tapering to zero
     # at the upper pivot. Keep the pressure input unchanged between runs.
     warp = trial.warp*(42-rim[:, 0])/84*rim[:, 1]/39
-    f = Footprint(pads[layout], rim, matrices[layout, off],
-                  (1.2 if layout == "full" else 0.)-warp,
-                  trial.stiffness, trial.obstruction)
+    f = Footprint(pad, rim, matrices[off], 1.2-warp, trial.stiffness, trial.obstruction)
 
     def simulate(plate):
         return solve(model, case, trial.stop, step, footprint=plate, push_at=trial.push)
@@ -98,7 +95,7 @@ def result(job):
     repeat = at_touch is not None or left+right < 8
     control = simulate(replace(f, clearance=f.clearance+100)) if repeat else records
     left_free, right_free = score(control)
-    return dict(layout=layout, offset=off, gap_mm=gap, test=trial.name,
+    return dict(layout=case.layout, offset=off, gap_mm=gap, test=trial.name,
                 support=case.support, x_mm=trial.push.x, y_mm=trial.push.y,
                 direct=trial.push.direct, warp_mm=trial.warp, obstruction_mm=trial.obstruction,
                 stiffness=trial.stiffness, stop_mm=trial.stop, friction=case.friction,
@@ -116,7 +113,6 @@ def result(job):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--original", type=Path)
     parser.add_argument("--step", type=float, default=.05)
     parser.add_argument("--spacing", type=float, default=2.)
     parser.add_argument("--divisions", type=int, default=8)
@@ -129,10 +125,9 @@ def main():
         filename = "asymmetric-variations.csv" if args.variations else "asymmetric.csv"
         args.out = ROOT / "build/flex" / filename
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    layouts = ("full",) if args.variations else ("full", "stock_flush")
     scenarios = variations() if args.variations else trials()
-    jobs = [(layout, off, gap, trial, args.step, args.divisions, args.spacing, args.original)
-            for layout, gap, off, trial in product(layouts, (0, 1, 2, 99), (14, -14), scenarios)
+    jobs = [(off, gap, trial, args.step, args.divisions, args.spacing)
+            for gap, off, trial in product((0, 1, 2, 99), (14, -14), scenarios)
             if (not args.tests or trial.name in args.tests)]
     with Pool(args.workers) as pool, args.out.open("w", newline="") as stream:
         writer = None
