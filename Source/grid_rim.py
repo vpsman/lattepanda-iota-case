@@ -130,10 +130,11 @@ def main():
     parser.add_argument("--spacing", type=float, default=2)
     parser.add_argument("--divisions", type=int, default=16)
     parser.add_argument("--obstruction", action="store_true", help="test a proud USB rim")
-    parser.add_argument("--out", type=Path, default=ROOT/"build/flex/rim.csv")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    if args.obstruction:
-        args.out = args.out.with_name(args.out.stem + "-obstruction.csv")
+    if args.out is None:
+        filename = "rim-obstruction.csv" if args.obstruction else "rim.csv"
+        args.out = ROOT / "build/flex" / filename
     args.out.parent.mkdir(parents=True, exist_ok=True)
     model = grillage(args.divisions)
     rim, pads = faces(args.spacing, args.original)

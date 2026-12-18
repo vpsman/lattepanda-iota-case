@@ -100,8 +100,16 @@ If the bare insert fits but the lower pair misses with the case attached, print 
 
 The two upper catches each have one flexible retaining face. This lets all four tips enter together without the upward slide and swing. Both lower snaps retain the complete 6.8 mm Full profile. The 2 mm pads give the USB rim another 0.8 mm of clearance and put the lid 36.4 mm above the grid. The 2.4 mm plate, side clips, screw seats and arrow fit the existing case.
 
-1. With power disconnected, install the insert from inside the tray, arrow towards Ethernet. Check that the plate sits flat and the side clips return.
-2. Hold Ethernet up and the case parallel to the grid. Align all four tips before pressing evenly over both rows, straight towards the panel. Skip the hook-first motion in the assembly guide. Keep pressure off the fan grille. If the panel bows away, support the grid beside the lower pair if accessible. Stop if the case binds.
+#### Swapping the insert in an assembled case
+
+1. Disconnect power and external cables. Take the case off the grid and [release the lid](#check-the-lid-fit). Undo the board fasteners. Lift the USB end first, disconnect the internal leads as you lift and ease the jack out of its opening.
+2. Remove the four countersunk screws from underneath and lift out the standoffs. Free the DC saddle or expansion board and spacers if fitted. Keep the hardware in order. Press both side clips inward and lift the old insert out from inside the tray.
+3. Seat the replacement from inside, arrow towards Ethernet. Check that both clips return, the plate sits flat and all four holes line up. Check the fit on the grid with the empty tray, then [refit the hardware, board and lid](#assemble-and-mount) and repeat the button, lid and fan checks.
+
+#### Mounting the straight-entry insert
+
+1. Hold Ethernet up with the case parallel to the panel. Line up all four tips with the grid and keep the case edges square to the rows. A slight twist can bind the bottom pair even after the tips enter. Skip the hook-first slide and swing in the assembly guide.
+2. Press evenly over both rows, straight towards the panel. Keep pressure off the fan grille. If the panel bows away, support it beside the lower pair if accessible. If one corner stops, back off and realign all four tips before pressing again.
 3. Support the case and check that all four corners hold before letting it carry weight. To remove it, support both ends and ease them straight out together.
 
 The replacement has passed [digital checks](Grid_flex.md#straight-entry-replacement) only. Its holding strength is unverified. A flexible panel can still move away before the catches seat.
@@ -132,7 +140,7 @@ At 10° of tilt the lower tips clear a flat panel by **3.17 mm** while the upper
    - **DFR1250 tray** — Remove the spacer brims. Place two 13.4 mm spacers under the 1.6 mm expansion board on the HDMI and USB-C side and two 15 mm spacers opposite. Use M3 × 20 mm screws through the stack and verify thread engagement in the standoffs. Check the ribbon and populated SSD separately. This tray needs its own cable restraint.
 3. With all four posts in place, connect the fan and any internal DC lead. Point the fins towards Ethernet. Raise the USB end about 16°, guide the jack just below the centre of its hole and gently lower the USB end while guiding the board towards Ethernet. If the jack catches, withdraw the board and check the upper edge of the round opening for sag. Lightly remove any stray plastic with the electronics out. Never force the tilt. Align the mounting holes and secure the board. Tighten evenly by hand. The lid needs no screws.
 4. With Ethernet up, the lower right pad is **power** and the upper pad is **reset**. They sit 0.50 and 0.76 mm below the wall, respectively. Try a normal grip, then press each pad separately. Both should spring back freely. Stop and check alignment if a switch clicks under a normal grip or stays pressed.
-5. Align the lid exhaust with Ethernet. [Repeat the lid tests with the board installed](#check-the-lid-fit), repeat the button check and verify fan clearance. Follow the mounting steps for the [straight-entry replacement](#straight-entry-replacement) or [hook-first insert](#mount-on-the-grid) and support the tray during removal.
+5. Align the lid exhaust with Ethernet. [Repeat the lid tests with the board installed](#check-the-lid-fit), repeat the button check and verify fan clearance. Follow the mounting steps for the [straight-entry replacement](#mounting-the-straight-entry-insert) or [hook-first insert](#mount-on-the-grid) and support the tray during removal.
 
 **Smaller screw heads** — The 90° seats now start at 6.2 mm instead of 6.6 mm. The taper leaves 0.20 mm more plastic all around each hole. The M3 shank and the screw holes in the insert are unchanged. Ideal 5.4–6.0 mm heads sit 0.40–0.10 mm below the surface. Real screw rims vary. Tighten evenly by hand and check that the ears clamp before the screws bottom out. Stop if the plastic whitens or a head stands proud.
 
@@ -167,7 +175,7 @@ Finish the rebuild by slicing the regenerated project in Bambu Studio and [check
 - [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --grid-only` for the hook-first insert alone or `python Source/project.py --lid-only` for a centred spare lid if you already have an R4.1, R4.2 or R4.3 tray. Review the plates and slice again after edits.
 - [Source/snaps](Source/snaps/) contains the two matching 6.8 mm input meshes and their OpenSCAD source. The Python build modifies the upper hooks, preserves the lower profiles and adds the pads and ribs. See [credits and dependencies](CREDITS.md) for source details.
 
-Bambu Studio 02.09.02.65 sliced all three plates and the separate lid build. The CAD checks verify that a straight lift encounters the flat stops and a depressed hook clears them. They also check the guide faces, switch gaps, pick access, the insert’s straight drop, sampled angled board entry, latch engagement, the jack, four head sizes, standoff clearance and straight and flared cable housings. They do not predict print tolerances, grip force, fatigue or cooling performance.
+Bambu Studio 02.09.02.65 sliced all 11 plates across the standard, two-post and straight-entry projects and both standalone inserts. The separate lid build also sliced successfully. The CAD checks verify that a straight lift encounters the flat stops and a depressed hook clears them. They also check the guide faces, switch gaps, pick access, the insert’s straight drop, sampled angled board entry, latch engagement, the jack, four head sizes, standoff clearance and straight and flared cable housings. They do not predict print tolerances, grip force, fatigue or cooling performance.
 
 ### Check a Bambu Studio slice
 

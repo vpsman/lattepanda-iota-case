@@ -21,9 +21,10 @@ def straight(model, case, stop, step, hand, rim):
     # Both full-width pads reach the intersections on the bordering ribs.
     x, y = (xyz - [case.offset, 0]).T
     pads = np.where((abs(x) >= 14) & (abs(x) <= 42) & (abs(y) <= 28))[0]
-    ribs = np.where((x == 0) & (abs(y) == 14))[0]
-    probes = np.r_[lower, top, pads, ribs]
-    clear = np.r_[np.zeros(10+len(pads)), np.full(len(ribs), .8)]
+    # The recessed ribs bridge open cells. Their ends share the grid
+    # lines at x = +/-14 with the pads, which contact the grid first.
+    probes = np.r_[lower, top, pads]
+    clear = np.zeros(len(probes))
     lam, V = np.linalg.eigh(C)
     positive = lam > 1e-10
     modes = V[:,positive] * np.sqrt(lam[positive])

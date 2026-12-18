@@ -115,7 +115,7 @@ def result(job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT/"build/flex/asymmetric.csv")
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--original", type=Path)
     parser.add_argument("--step", type=float, default=.05)
     parser.add_argument("--spacing", type=float, default=2.)
@@ -125,8 +125,9 @@ def main():
     parser.add_argument("--tests", nargs="+",
                         choices=sorted({t.name for t in (*trials(), *variations())}))
     args = parser.parse_args()
-    if args.variations:
-        args.out = args.out.with_name(args.out.stem+"-variations.csv")
+    if args.out is None:
+        filename = "asymmetric-variations.csv" if args.variations else "asymmetric.csv"
+        args.out = ROOT / "build/flex" / filename
     args.out.parent.mkdir(parents=True, exist_ok=True)
     layouts = ("full",) if args.variations else ("full", "stock_flush")
     scenarios = variations() if args.variations else trials()

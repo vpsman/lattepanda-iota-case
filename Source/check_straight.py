@@ -11,16 +11,43 @@ from check_slice import extrusions
 
 def check_assembly(insert):
     assert insert.isValid() and len(insert.Solids()) == 1
-    # Positive Z is the unchanged case side. Compare that whole volume.
+    # Compare the case side with the revised hook-first insert. Both
+    # variants have longer side teeth than the original flush insert.
     inside = insert.intersect(s.box(0, 0, 100, 80, 0, 3))
-    original = load("03_Grid", s.ROOT / "CAD").intersect(s.box(0, 0, 100, 80, 0, 3))
-    assert inside.cut(original).Volume() + original.cut(inside).Volume() < 1e-5
+    hook_first = load("03_Grid", s.ROOT / "CAD").intersect(s.box(0, 0, 100, 80, 0, 3))
+    assert inside.cut(hook_first).Volume() + hook_first.cut(inside).Volume() < 1e-5
     for name in ("01_Tray", "Tray_M2"):
         tray = load(name, s.ROOT / "CAD")
         check_drop(tray, insert)
         check_insert(tray, insert)
         check_screws(tray, insert)
-    print("Both existing trays fit. Plate, ears, screws and side clips unchanged.")
+    print("Both trays fit. Plate, ears, screw seats and side clips match the revised hook-first insert.")
+
+
+def check_alignment(grid, cores):
+    """Fixed rotations about the centre of the pad plane, without recentring."""
+    def probe(axis, degrees, lift, expect_lower_contact):
+        for (x, y), core in zip(s.SNAPS, cores, strict=True):
+            part = core.rotate((0, 0, 0), axis, degrees).translate((0, 0, lift))
+            assert part.BoundingBox().zmin >= -6.80001
+            volume = grid.intersect(part).Volume()
+            where = axis, degrees, lift, x, y, volume
+            if not expect_lower_contact:
+                assert volume < 1e-6, where
+            elif x < 0:
+                assert volume > 1e-5, where
+
+    # A skew can clear initial entry and still bind at the lower corners.
+    normal = (0, 0, 1)
+    probe(normal, .15, 6.4, False)
+    probe(normal, .15, .4, False)
+    probe(normal, .15, 0, True)
+    probe(normal, .30, 6.4, True)
+    # Sample both tilt directions while the tips are entering the grid.
+    for axis in ((1, 0, 0), (0, 1, 0)):
+        probe(axis, .5, 5, False)
+        probe(axis, 1, 5, True)
+    print("Fixed skew and tilt reproduce contact at both lower snaps.")
 
 
 def check_motion(insert):
@@ -61,6 +88,7 @@ def check_motion(insert):
         for core in cores:
             assert grid.intersect(core.translate((0, 0, lift))).Volume() < 1e-6, lift
     print("All rigid shoulders clear at 16 straight-in depths. Full-depth tips stop at the backing plane.")
+    check_alignment(grid, cores)
 
 
 def check_paths(path):
