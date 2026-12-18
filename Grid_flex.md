@@ -20,7 +20,7 @@ Each group of four combines the two nearest centre positions of a 6 × 6 grid wi
 
 The unrestricted panel can absorb the press before the springs clear. The borderline 1.5 mm result changed to 4/4 when the travel increment was halved. The other outcomes agreed in a second 52-run sweep using half the increment and eight beam elements per pitch. These are sensitivity checks, not success probabilities. The simulation assumes centred tips and uses the same estimated stiffness per spring as the earlier model. It cannot establish holding strength, actual installation force or resistance to wear.
 
-Run `python Source/straight_flex.py` for the table in `build/flex/straight.csv` (99 mm denotes unrestricted travel). Repeat with `--step .0125 --divisions 8 --out build/flex/straight-repeat.csv` for the second sweep. The [CAD and slice checks](Source/check_straight.py) independently verify both tray interfaces, unchanged lower profiles, straight entry of the rigid sections at 16 depths, nominal withdrawal interference and open spring slots in the sliced paths.
+Run `python Source/straight_flex.py` for the table in `build/flex/straight.csv` (99 mm denotes unrestricted travel). Repeat with `--step .0125 --divisions 8 --out build/flex/straight-repeat.csv` for the second sweep. The [CAD and slice checks](Source/check_straight.py) independently verify both tray interfaces, unchanged lower profiles, straight entry of the rigid sections at 16 depths, contact under fixed skew and tilt, nominal withdrawal interference and open spring slots in the sliced paths.
 
 ## What actually prevented engagement?
 
@@ -207,4 +207,4 @@ python Source/grid_flex.py
 python Source/grid_flex.py --divisions 8 --step .0125 --out build/flex-check
 ```
 
-The default outputs are `build/flex/panel.csv` and `build/flex/cycles.csv`. The two runs gave the same released pass and relaxation counts for all 50 trials. Meshes with 8, 16 and 24 elements per pitch agreed within 0.01 mm for mean lower displacement under 20 N. The solver checks compliance symmetry, left/right response, optimisation residuals and removal of the pressing force. Numerical agreement does not validate the assumed physical properties.
+The default outputs are `build/flex/panel.csv` and `build/flex/cycles.csv`. With `grid_flex.py`, an explicit `--out` sets the exact directory for the CSVs, including in `--backed` and `--sweep` mode. Use a separate directory for each run to keep earlier results. The two runs gave the same released pass and relaxation counts for all 50 trials. Meshes with 8, 16 and 24 elements per pitch agreed within 0.01 mm for mean lower displacement under 20 N. The solver checks compliance symmetry, left/right response, optimisation residuals and removal of the pressing force. Numerical agreement does not validate the assumed physical properties.

@@ -451,10 +451,12 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--sweep", action="store_true", help="compare flush, partial and free flex")
     mode.add_argument("--backed", action="store_true", help="solid surface flush with grid rear")
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "build" / "flex")
+    parser.add_argument("--out", type=Path, help="Write CSVs directly to this directory in any mode")
     args = parser.parse_args()
-    if args.backed or args.sweep:
-        args.out /= "backed" if args.backed else "sweep"
+    if args.out is None:
+        args.out = Path(__file__).resolve().parents[1] / "build" / "flex"
+        if args.backed or args.sweep:
+            args.out /= "backed" if args.backed else "sweep"
     args.out.mkdir(parents=True, exist_ok=True)
     model = grillage(args.divisions)
     if not args.sweep:

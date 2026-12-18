@@ -171,7 +171,7 @@ python Source/check_fit.py
 Finish the rebuild by slicing the regenerated project in Bambu Studio and [checking the toolpaths](#check-a-bambu-studio-slice). Run the slice check after each re-slice of a lid, including a separate spare if you build one.
 
 - [sweep.py](Source/sweep.py) generates seven unique solids. The standard tray job includes the single-post saddle. For the optional eighth solid and matching three-plate project, follow the [two-post rebuild steps](Twin_saddle.md#rebuild). For a partial rebuild, pass one or more of `Tray`, `Lid`, `Grid` and `Expansion`. The expansion job includes both spacer sizes. STEP uses assembly coordinates with +X towards Ethernet. Raise the lid by 15 mm for the expanded assembly. STL uses print coordinates.
-- For the standalone [straight-entry STEP](CAD/03_Grid_Straight.step), STL and project, run `python Source/sweep.py Straight`, then `python Source/project.py --straight-only`. With the standard parts also built, use `python Source/project.py --straight` for the complete three-plate version. Run `python Source/check_straight.py` to check the rebuilt STEP against the existing case. Add `--gcode path/to/plate_1.gcode` to check plain G-code sliced from that project at the saved placement and settings.
+- For the standalone [straight-entry STEP](CAD/03_Grid_Straight.step), STL and project, run `python Source/sweep.py Straight`, then `python Source/project.py --straight-only`. With the standard parts also built, use `python Source/project.py --straight` for the complete three-plate version. Run `python Source/check_straight.py` to check the rebuilt STEP against the existing case. See the [slice checks](#check-a-bambu-studio-slice) for the corresponding insert plate.
 - [project.py](Source/project.py) reads the complete set of rebuilt STLs and uses the checked-in 3MF as the template for Bambu settings and placement. It updates meshes and thumbnails in `build/IOTA_Vane_10_A1_mini.3mf`. Use `python Source/project.py --grid-only` for the hook-first insert alone or `python Source/project.py --lid-only` for a centred spare lid if you already have an R4.1, R4.2 or R4.3 tray. Review the plates and slice again after edits.
 - [Source/snaps](Source/snaps/) contains the two matching 6.8 mm input meshes and their OpenSCAD source. The Python build modifies the upper hooks, preserves the lower profiles and adds the pads and ribs. See [credits and dependencies](CREDITS.md) for source details.
 
@@ -179,7 +179,16 @@ Bambu Studio 02.09.02.65 sliced all 11 plates across the standard, two-post and 
 
 ### Check a Bambu Studio slice
 
-Export plain G-code from plate 1 with the supplied 0.20 mm layers and placement. Run `python Source/check_slice.py path/to/plate_1.gcode`. For a centred spare lid, add `--lid-only`. Keep the stock line widths and arc fitting off. The check verifies the lid placement and compares extrusion centre lines with the hook slots on the three recessed layers and the next 39 layers through the seam. It also checks for a printed edge on each side of each hook. Check the printed part separately for stringing or stuck hooks.
+Export plain G-code with the saved placement, 0.20 mm layers and stock line widths. Keep arc fitting off.
+
+| Part | Project and plate | Command |
+| --- | --- | --- |
+| Straight-entry insert | Standalone straight-entry project, plate 1 | `python Source/check_straight.py --gcode path/to/plate_1.gcode` |
+| Straight-entry insert | Complete straight-entry project, plate 2 | `python Source/check_straight.py --gcode path/to/plate_2.gcode` |
+| Lid | Any three-plate case project, plate 1 | `python Source/check_slice.py path/to/plate_1.gcode` |
+| Lid | Centred spare lid project, plate 1 | `python Source/check_slice.py path/to/plate_1.gcode --lid-only` |
+
+The straight-entry check uses the rebuilt STEP and checks the sliced paths for both side clips and all ten spring slots. The lid check verifies the lid placement and compares extrusion centre lines with the hook slots on the three recessed layers and the next 39 layers through the seam. It also checks for a printed edge on each side of each hook. Check the printed part separately for stringing or stuck hooks.
 
 ## Licence
 

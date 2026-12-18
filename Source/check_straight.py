@@ -43,7 +43,7 @@ def check_alignment(grid, cores):
     probe(normal, .15, .4, False)
     probe(normal, .15, 0, True)
     probe(normal, .30, 6.4, True)
-    # Sample both tilt directions while the tips are entering the grid.
+    # Sample tilt about each in-plane axis while the tips enter the grid.
     for axis in ((1, 0, 0), (0, 1, 0)):
         probe(axis, .5, 5, False)
         probe(axis, 1, 5, True)
@@ -119,7 +119,10 @@ def check_paths(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gcode", type=Path, help="Plain G-code from the centred A1 mini project")
+    parser.add_argument(
+        "--gcode", type=Path,
+        help="Straight-entry insert G-code from standalone plate 1 or complete project plate 2",
+    )
     args = parser.parse_args()
     if args.gcode:
         check_paths(args.gcode)
