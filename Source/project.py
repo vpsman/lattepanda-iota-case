@@ -16,7 +16,7 @@ import trimesh
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "Bambu_Studio" / "IOTA_Vane_10_A1_mini.3mf"
+TEMPLATE = ROOT / "Bambu_Studio" / "IOTA_Case_A1_mini.3mf"
 BUILD = ROOT / "build"
 BED = 180
 # Plate origins in the saved three-plate A1 mini workspace.
@@ -144,7 +144,7 @@ def main():
     single.add_argument(
         "--lid-only",
         action="store_true",
-        help="Package a spare lid for a matching R4.1, R4.2 or R4.3 tray",
+        help="Package a spare lid for either tray",
     )
     single.add_argument(
         "--grid-only", action="store_true", help="Full 6.8 mm openGrid insert only"
@@ -156,27 +156,28 @@ def main():
         data = {name: template.read(name) for name in template.namelist()}
     model = ET.fromstring(data["3D/3dmodel.model"])
     settings = ET.fromstring(data["Metadata/model_settings.config"])
-    title = "LattePanda IOTA · Vane 10 Sweep R4.3"
+    title = "LattePanda IOTA case · Hook first"
+    meta(settings.findall("plate")[2], "plater_name").set("value", "DFR1250 tray + spacers")
     filename_out = TEMPLATE.name
     origins = ORIGINS
     if args.twin or args.twin_only:
         label = "Two-post DC saddle - 4.90 mm closed hex"
         description = (
-            "Standard R4.2/R4.3 tray only. Use two 18 mm M3 posts, estimated 4.76 mm "
+            "Standard tray only. Use two 18 mm M3 posts, estimated 4.76 mm "
             "across flats, and one 2.5 mm cable tie. Test both posts by hand first. "
             "Fit the tab under USB-C before installing the USB-C and Ethernet posts."
         )
         if args.twin_only:
             model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-15"
-            title += " closed-hex saddle"
+            title = "LattePanda IOTA · Two-post DC saddle"
             filename_out = "IOTA_Twin_Closed_A1_mini.3mf"
             origins = ORIGINS[:1]
             keep_one(data, model, settings, "04_Saddle.stl", label, description)
         else:
-            title += " with two-post DC saddle"
-            filename_out = "IOTA_R4_3_Twin_Closed_A1_mini.3mf"
+            title += " · Two-post DC saddle"
+            filename_out = "IOTA_Case_Twin_Closed_A1_mini.3mf"
             meta(settings.find("plate"), "plater_name").set(
-                "value", "R4.3 tray + two-post saddle + lid"
+                "value", "Tray + two-post saddle + lid"
             )
             for name in ("Description", "ProfileDescription"):
                 field = model.find(f"{{*}}metadata[@name='{name}']")
@@ -186,30 +187,31 @@ def main():
                     if meta(part, "source_file").get("value") == "04_Saddle.stl")
         meta(part, "source_file").set("value", "05_Twin.stl")
     elif args.straight or args.straight_only:
-        title += " openGrid Full straight entry"
+        title = "LattePanda IOTA case · Straight entry"
         model.find("{*}metadata[@name='ModificationDate']").text = "2026-12-18"
         label = "Straight entry - openGrid Full"
         description = (
             "Seat the insert with the arrow towards Ethernet. Align all four tips squarely "
             "and press towards the panel evenly. Check all four catches before loading. "
-            "Two single-spring directional uppers and unchanged 6.8 mm Full lowers. "
+            "Two single-spring upper catches and two stock 6.8 mm Full lower snaps. "
             "Adapted from mitufy https://github.com/mitufy/opengrid-projects "
             "under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ for openGrid by David D."
         )
         if args.straight_only:
+            title = "LattePanda IOTA · Straight-entry openGrid insert"
             filename_out = "IOTA_Grid_Straight_Full_A1_mini.3mf"
             origins = ORIGINS[:1]
             keep_one(
                 data, model, settings, "03_Grid.stl", label,
-                "Replacement insert only. Print snaps up. Reuse the tray and lid. " + description,
+                "Insert only. Print snaps up. " + description,
             )
         else:
-            filename_out = "IOTA_Vane_10_Straight_A1_mini.3mf"
+            filename_out = "IOTA_Case_Straight_A1_mini.3mf"
             meta(settings.findall("plate")[1], "plater_name").set("value", label)
             for name in ("Description", "ProfileDescription"):
                 model.find(f"{{*}}metadata[@name='{name}']").text = (
-                    "Plate 1 contains the R4.3 tray, DC saddle and lid. "
-                    "Print only plate 2 to replace the openGrid insert. "
+                    "Plate 1 contains the standard tray, DC saddle and lid. "
+                    "Plate 2 contains the straight-entry openGrid insert. "
                     "Plate 3 contains the optional DFR1250 tray and four spacers. "
                     "Keep the saved orientations. " + description
                 )
@@ -217,7 +219,7 @@ def main():
                     if meta(part, "source_file").get("value") == "03_Grid.stl")
         meta(part, "source_file").set("value", "03_Grid_Straight.stl")
     elif args.grid_only:
-        title += " openGrid Full insert"
+        title = "LattePanda IOTA · Hook-first openGrid insert"
         filename_out = "IOTA_Grid_Full_6_8_A1_mini.3mf"
         origins = ORIGINS[:1]
         keep_one(
@@ -225,7 +227,8 @@ def main():
             "Standard 6.8 mm openGrid. Test the empty tray first with Ethernet up. "
             "Two 1.2 mm pads space the case off the grid. Print snaps up. "
             "Tilt the USB edge out about 16 mm, engage the upper hooks, slide up about 1 mm, "
-            "then press the bottom in. Modified upper hooks and stock 6.8 mm symmetric lower snaps. "
+            "ease off the upward pressure and press the bottom in. "
+            "Modified upper hooks and stock 6.8 mm symmetric lower snaps. "
             "Adapted from mitufy https://github.com/mitufy/opengrid-projects "
             "under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ "
             "for openGrid by David D.",
@@ -237,24 +240,24 @@ def main():
             model,
             settings,
             "02_Sweep.stl",
-            "Sweep R4.3 lid only",
-            "27 mm hub. Spare lid for an R4.1, R4.2 or R4.3 tray. Print grille down.",
+            "Sweep lid only",
+            "27 mm hub. Spare lid for either tray. Print grille down.",
         )
-        title += " lid only"
-        filename_out = "IOTA_Sweep_R4_3_Lid_only.3mf"
+        title = "LattePanda IOTA · Sweep lid"
+        filename_out = "IOTA_Sweep_Lid_only.3mf"
         origins = ORIGINS[:1]
     else:
         meta(settings.find("plate"), "plater_name").set(
-            "value", "R4.3 tray + DC saddle + R4.3 lid"
+            "value", "Tray + DC saddle + lid"
         )
     model.find("{*}metadata[@name='Title']").text = title + " | A1 mini"
     names = {
         "03_Grid_Straight.stl": "Straight entry - openGrid Full",
-        "02_Sweep.stl": "Sweep R4.3 lid - 27 mm hub",
-        "01_Tray.stl": "Flat lead tray R4.3",
+        "02_Sweep.stl": "Sweep lid - 27 mm hub",
+        "01_Tray.stl": "Standard tray",
         "05_Twin.stl": "Two-post DC saddle - 4.90 mm closed hex",
         "04_Saddle.stl": "DC saddle - 2.5 mm cable tie",
-        "Tray_M2.stl": "DFR1250 tray +15 mm R4.3",
+        "Tray_M2.stl": "DFR1250 tray +15 mm",
     }
     for i, (plate, origin) in enumerate(zip(settings.findall("plate"), origins, strict=True), 1):
         image = Image.new("RGB", (1440, 1440), "#142c39")

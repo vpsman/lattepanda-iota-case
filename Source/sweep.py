@@ -1,4 +1,4 @@
-"""VANE 10 · Sweep R4.3 / recessed controls / single colour / LattePanda IOTA. X+ is the Ethernet and upper wall edge.
+"""LattePanda IOTA case with recessed controls and a Sweep lid. X+ points towards Ethernet.
 Run python Source/sweep.py from the repository root. Dimensions in millimetres.
 STEP uses assembly coordinates, STL uses print coordinates.
 """
@@ -514,7 +514,7 @@ def screws(upper=False):
     return tools
 
 
-# The tray ramp accepts both the Vane 08 and revised insert teeth.
+# The tray ramp guides the side teeth of both inserts.
 CATCH_LINE = 29.22
 LIP = 27.22
 # Move each insert tooth 0.12 mm farther out along Y. Keep its shoulder
@@ -553,7 +553,7 @@ def base():
     return a.clean()
 
 
-# Vane 08 interface coordinates. Flat faces are relieved on the inside.
+# Insert interface coordinates. Flat faces are relieved on the inside.
 WALL = 0.86
 FACE = 0.8
 BUTTONS = (25.795, 33.74)  # +X toward Ethernet, power then reset
@@ -1006,7 +1006,7 @@ def save(out, name, solid, z_shift=0, flip=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build Vane 10 STEP and STL files.")
+    parser = argparse.ArgumentParser(description="Build LattePanda IOTA case STEP and STL files.")
     parser.add_argument(
         "parts",
         nargs="*",

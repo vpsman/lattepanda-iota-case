@@ -19,8 +19,7 @@ PLUGS = (
     ("USB-C", 1, 22.23, 18.65, 10.6, 5.2, 0.95),
 )
 
-# R3.1 blunt shoulders remain useful as negative controls. Report which
-# former targets would foul the narrower apertures.
+# Use wide, blunt plug shoulders as negative controls for the port openings.
 WIDE = (
     ("lower USB-A", -1, -20.37, 8.04, 16.5, 7.5, 1.3),
     ("single USB-A", -1, -0.58, 17.46, 15.5, 9.5, 1.5),
@@ -48,8 +47,7 @@ def check_lock(rail, x, side):
     assert hits(free, 0) and not hits(seated, 0)
     assert hits(s.lock_tab(x, side, s.BIAS - 0.02), 0)
     assert not hits(at_stop, 0.20)
-    # Isolate the flat part. The original ramp design would continue up
-    # and in. The new stop must still block a nearly retracted hook.
+    # The flat stop must block a nearly retracted hook.
     stop = rail.intersect(s.box(x, side * 38.6, 7.4, 2.4, 22.6, 1.0))
     for travel in (0.41, 0.95, 1.13):
         hook = s.lock_tab(x, side, travel).translate((0, 0, 0.25))
@@ -132,7 +130,7 @@ def check_guides(tray, lid):
                         ).Volume()
                         > 0.05
                     )
-    # Original 0.64 mm of flat engagement remains even at full guide play.
+    # At least 0.64 mm of flat engagement remains even at full guide play.
     assert s.TOE - s.BIAS - (s.LEDGE_Z - s.BEARING_Z) - s.WALL_IN - s.GUIDE_GAP >= 0.6399
     print("All eight guides limit relative wall motion in both directions.")
 
@@ -487,7 +485,7 @@ def check_drop(tray, insert):
 
 def check_screws(tray, insert):
     # Ideal, sharp-edged 90 degree heads. Check bearing at each depth,
-    # including the interface with the original insert at Z=1.2.
+    # including the interface with the insert at Z=1.2.
     for x, y in s.PCB:
         zone = s.box(x, y, 8, 8, -0.1, 2.6)
         seat = tray.intersect(zone)

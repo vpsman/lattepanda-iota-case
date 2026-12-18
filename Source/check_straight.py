@@ -1,4 +1,4 @@
-"""Straight-entry Full insert checks against the existing tray and stock snaps."""
+"""Straight-entry Full insert checks against the tray and stock snaps."""
 import argparse
 from pathlib import Path
 
@@ -11,8 +11,7 @@ from check_slice import extrusions
 
 def check_assembly(insert):
     assert insert.isValid() and len(insert.Solids()) == 1
-    # Compare the case side with the revised hook-first insert. Both
-    # variants have longer side teeth than the original flush insert.
+    # Both inserts share the same tray interface, including the side teeth.
     inside = insert.intersect(s.box(0, 0, 100, 80, 0, 3))
     hook_first = load("03_Grid", s.ROOT / "CAD").intersect(s.box(0, 0, 100, 80, 0, 3))
     assert inside.cut(hook_first).Volume() + hook_first.cut(inside).Volume() < 1e-5
@@ -21,7 +20,7 @@ def check_assembly(insert):
         check_drop(tray, insert)
         check_insert(tray, insert)
         check_screws(tray, insert)
-    print("Both trays fit. Plate, ears, screw seats and side clips match the revised hook-first insert.")
+    print("Both trays fit. Plate, ears, screw seats and side clips match the hook-first insert.")
 
 
 def check_alignment(grid, cores):

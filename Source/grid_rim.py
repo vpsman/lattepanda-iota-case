@@ -1,12 +1,10 @@
 """Test lower tray rim and insert contact on the same flexible grid."""
 import os
 from dataclasses import dataclass
-from io import BytesIO
 from itertools import product
 from pathlib import Path
 import argparse
 import csv
-import subprocess
 
 if __name__ == "__main__":
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -83,20 +81,12 @@ class Footprint:
         return self.clearance - self.usb_high_spot * (self.rim[:,0] < -41.85)
 
 
-def faces(spacing, original):
+def faces(spacing):
     land = rib_land()
     tray = tm.load(ROOT / "Print/01_Tray.stl")
     full = tm.load(ROOT / "Print/03_Grid.stl")
-    if original is None:
-        data = subprocess.check_output(["git","show","0153f80:Print/03_Grid.stl"], cwd=ROOT)
-        stock = tm.load(BytesIO(data), file_type="stl")
-    else:
-        stock = tm.load(original)
-    assert np.isclose(full.bounds[1,2], 10.4) and np.isclose(stock.bounds[1,2], 9.2)
-    return sample(plane(tray,0), land, spacing), {
-        "full": sample(plane(full,3.6), land, spacing),
-        "stock_flush": sample(plane(stock,2.4), land, spacing),
-    }
+    assert np.isclose(full.bounds[1,2], 10.4)
+    return sample(plane(tray,0), land, spacing), sample(plane(full,3.6), land, spacing)
 
 
 def run(model, case, footprint, step, stop=.5):
@@ -125,7 +115,6 @@ def run(model, case, footprint, step, stop=.5):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--original", type=Path, help="stock 9.2 mm insert STL outside Git")
     parser.add_argument("--step", type=float, default=.025)
     parser.add_argument("--spacing", type=float, default=2)
     parser.add_argument("--divisions", type=int, default=16)
@@ -137,26 +126,23 @@ def main():
         args.out = ROOT / "build/flex" / filename
     args.out.parent.mkdir(parents=True, exist_ok=True)
     model = grillage(args.divisions)
-    rim, pads = faces(args.spacing, args.original)
+    rim, pad = faces(args.spacing)
     with args.out.open("w", newline="") as stream:
         writer = None
-        for layout, offset in product(pads, (14,-14)):
-            if args.obstruction and (layout != "full" or offset != -14):
-                continue
-            pad = pads[layout]
+        for offset in (-14,) if args.obstruction else (14, -14):
             matrix = weights(np.vstack((pad,rim)), model[1], offset)
             trials = product((40.,np.inf), (99,2,1.5,1,.5,0), (0.,))
             if args.obstruction:
                 trials = product((40.,), (0,1), (0.,1.2,1.5,1.8,2.1,2.4))
             for stiffness, gap, proud in trials:
-                f = Footprint(pad,rim,matrix,1.2 if layout=="full" else 0.,stiffness,proud)
-                row = run(model,Case(layout,offset,gap=gap),f,args.step)
+                f = Footprint(pad,rim,matrix,1.2,stiffness,proud)
+                row = run(model,Case(offset=offset,gap=gap),f,args.step)
                 if writer is None:
                     writer = csv.DictWriter(stream, fieldnames=row)
                     writer.writeheader()
                 writer.writerow(row)
                 stream.flush()
-                print(layout, offset, stiffness, gap, row["first"],
+                print(row["layout"], offset, stiffness, gap, row["first"],
                       round(row["rim_min_mm"],3), row["passed_released"])
 
 
