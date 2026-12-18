@@ -20,6 +20,7 @@ from scipy.sparse.linalg import splu
 
 E = 1610.0
 D = 6.8
+TRAY_GAP = 3.0
 P = 28
 ANGLE = np.tan(np.deg2rad(35))
 # Measurements of the Full symmetric snap at the maximum radius.
@@ -150,12 +151,11 @@ def contacts(xyz, case):
     # Sleeve, grid rib and pad faces are sampled on a 14 mm lattice.
     # Midpoints on a rib bordering a snap are 1.5 mm outside the land.
     inside = (abs(x) <= 42) & (abs(y) <= 28)
-    clearance = np.full(len(x), 1.2)
-    # The lower pad extends to x=-41.2, |y|=27 and reaches the edges
-    # of the surrounding 3 mm ribs, especially at their intersections.
-    clearance[(x<=-14)&inside] = 0
-    clearance[(x==14)&(abs(y)==14)] = .6
-    clearance[(x==42)&inside] = 0
+    # Both 26.4 x 54 mm pads bear on the ribs surrounding their two
+    # cells. Between them the 1.6 mm web stays recessed from the grid.
+    clearance = np.full(len(x), TRAY_GAP)
+    clearance[(abs(x) >= 14) & inside] = 0
+    clearance[(x == 0) & (abs(y) <= 22)] = TRAY_GAP - 1.6
     inside[top] = False
     pads = np.where(inside)[0]
     springs = [index[-28+i,j+k] for j in (-14,14)
@@ -211,7 +211,7 @@ def solve(model, case, stop=.5, inc=.025, hand=40, *, footprint=None, push_at=No
     # Both rows reach the back of a nominal Full panel. Also check the
     # wall through the openings. The pad and the panel are separate stops.
     # Use the same linearised pitch about x=42 as the moving lip model.
-    upper = [32., 40.26]
+    upper = [15.6, 40.4]
     lower = [-40.4, -15.6]
     ratio = (42 - np.array(upper + lower)) / 70
     tips = np.column_stack(((1-ratio[:, None])*modes[top].mean(axis=0), ratio*scale))
@@ -229,7 +229,7 @@ def solve(model, case, stop=.5, inc=.025, hand=40, *, footprint=None, push_at=No
             drive[-2] = a*compliance_scale
             drive[-3] = a*push_at.y*twist_scale/30
         # Rear wall checks at both ends of each row of tips.
-        extent = np.array([20.5, 20.5, 21., 21.])
+        extent = np.full(4, 21.)
         tips = np.vstack([tips + sign*extent[:, None]*roll for sign in (-1, 1)])
         stops = np.tile(stops, 2)
     return press_cycle(case, stop, inc, hand, modes, M, offsets, drive, tips, stops,

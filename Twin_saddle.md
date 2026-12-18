@@ -2,11 +2,11 @@
 
 [A1 mini project](Bambu_Studio/IOTA_Case_A1_mini.3mf) · [STL](Print/05_Twin.stl) · [STEP](CAD/05_Twin.step)
 
-The saddle spans both posts at the Ethernet end and works with either [openGrid insert](README.md#test-the-opengrid-insert).
+The saddle spans both posts at the Ethernet end and works with the [openGrid insert](README.md#test-the-opengrid-insert).
 
 ## Choose what to print
 
-Open the 3MF as a project in Bambu Studio. Use plate 1 for the case and choose either plate 2 for straight entry or plate 3 for hook-first mounting. See [plate settings and estimates](README.md#choose-your-plates).
+Open the 3MF as a project in Bambu Studio. Use plate 1 for the case and plate 2 for the one-piece insert. See [plate settings and estimates](README.md#choose-your-plates).
 
 For the saddle alone, disable the tray and lid on plate 1. Keep the bridge flat on the bed and the cable seat up. Leave supports off.
 
